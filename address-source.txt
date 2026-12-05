@@ -1,0 +1,26 @@
+# Vietinė adresų paieška
+
+Naršyklė atsisiunčia bendrą **Klaipėdos miesto ir Klaipėdos rajono savivaldybių** adresų indeksą `web/addresses.json` tik tada, kai jo reikia. Paieškos frazė lieka naršyklėje; nenaudojama išorinė geokodavimo API. Paieškos indekse nėra įkalčių, jų pavadinimų, nepaskelbtų tyrimo duomenų ar įmonės informacijos. Jei vartotojas ieško viešo adreso, ten gali sutapti žemėlapio vieta, tačiau paieška nerodo, ar toje vietoje yra įkaltis.
+
+- Šaltinis: VĮ Registrų centras, [Adresų registras](https://data.gov.lt/datasets/1351/), [pirminiai atviri duomenys](https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data).
+- Koordinačių geoduomenų junginys: VšĮ Statybos sektoriaus vystymo agentūra, [Adresų registro geografinių duomenų bazė](https://www.geoportal.lt/metadata-catalog/catalog/search/resource/details.page?uuid=%7B90D0F369-2B71-408C-896A-16DC2473E3F0%7D), pagal VĮ Registrų centro duomenis.
+- Registrų centro duomenų licencija: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Pakeitimai: atrinktos dvi savivaldybės; sujungti adresų, gatvių ir vietovių įrašai; platuma ir ilguma apvalintos iki šešių ženklų po kablelio. Gatvės ir vietovės orientyru pasirinktas esamas adreso taškas arčiausiai atitinkamos grupės medianos. Tai orientyras, ne oficialus gatvės ar vietovės centras. Pašto kodai ir registro identifikatoriai į svetainės indeksą neįtraukti.
+
+2026-12-01 leidimas: 77 399 adresų taškai iš 77 406 tekstinių šių savivaldybių adresų (7 nesusieti su tinkamu tašku), 4 223 gatvių ir 283 vietovių orientyrai. JSON apie 4,95 MB; suspaudus gzip – apie 0,83 MB.
+
+### Atnaujinimas
+
+Iš projekto šaknies (reikia Python 3.9 arba naujesnio):
+
+```sh
+python3 address_tools/build_addresses.py /tmp/rc-address-inputs web/addresses.json --download
+```
+
+Nacionalinis atviras GeoJSON yra didelis, scenarijus jį skaito srautu. Jei darbo aplinkoje naudojama jau atsisiųsta Geoportal sujungta geoduomenų bazė arba jos ZIP, ir įdiegtas `python3-gdal`:
+
+```sh
+/usr/bin/python3 address_tools/build_addresses.py /tmp/rc-address-inputs web/addresses.json --download --gdb /tmp/RC_adresai_atviri_duomenys.zip
+```
+
+Į svetainę dėk tik išvestinį `addresses.json`. Originalūs nacionaliniai CSV, GEOJSON ir GDB nereikalingi naršyklei ir neturi patekti į viešinimo paketą.

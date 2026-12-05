@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#12372a">
+  <meta name="description" content="Byla Nr. 017. Šventinis GIS tyrėjų dienoraštis.">
+  <title>Fontano paslaptis · Byla Nr. 017</title>
+  <link rel="icon" href="seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor-leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor-leaflet.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Pereiti prie turinio</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="hero-copy">
+        <p class="case-edition">Byla Nr. 017</p>
+        <h1 id="site-title"><span class="sr-only">Fontano paslaptis</span><img src="ui-cover-fontano.svg" alt="" width="439" height="160" class="cover-art"></h1>
+        <div class="title-flourish" aria-hidden="true">
+          <svg width="43" height="16" viewBox="0 0 43 16" fill="none" stroke="currentColor">
+            <path class="holiday-diamond" d="M21.5 1l2.5 4.7 5.3 2.3-5.3 2.3-2.5 4.7-2.5-4.7L13.7 8 19 5.7Z"/>
+            <path d="m6 5 3 3-3 3-3-3Zm31 0 3 3-3 3-3-3Z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+  <dialog id="intro-dialog" class="intro-dialog" aria-labelledby="intro-title" aria-describedby="intro">
+    <div class="intro-inner">
+      <img src="seal.svg" width="72" height="72" alt="" class="intro-seal">
+      <button type="button" class="intro-close" id="close-intro" aria-label="Uždaryti bylos įvadą">×</button>
+      <p class="eyebrow">GIS tyrėjų dienoraštis · Byla Nr. 017</p>
+      <h2 id="intro-title">Užantspauduota byla</h2>
+      <div id="intro" class="intro-text"></div>
+      <form method="dialog"><button class="primary" value="start" autofocus id="start-case">Pradėti tyrimą</button></form>
+    </div>
+  </dialog>
+  <dialog id="evidence" class="evidence-dialog" aria-labelledby="evidence-title">
+    <article>
+      <header class="card-head">
+        <div>
+          <p class="eyebrow" id="evidence-no">Tyrimo tęsinys</p>
+          <h2 id="evidence-title" tabindex="-1" autofocus>Įkaltis rastas</h2>
+        </div>
+        <button type="button" class="evidence-close" id="evidence-close" aria-label="Uždaryti tyrimo tęsinį">×</button>
+      </header>
+      <div class="evidence-body" id="evidence-body"></div>
+      <form class="evidence-actions" method="dialog">
+        <button type="submit" class="quiet" id="evidence-done">Grįžti į žemėlapį</button>
+      </form>
+    </article>
+  </dialog>
+  <dialog id="suspect-dialog" class="evidence-dialog" aria-labelledby="suspect-dialog-title">
+    <article>
+      <header class="card-head">
+        <div>
+          <p class="eyebrow" id="suspect-dialog-label">Įtariamųjų dosjė</p>
+          <h2 id="suspect-dialog-title" tabindex="-1">Įtariamasis</h2>
+        </div>
+        <form method="dialog"><button class="evidence-close" type="submit" aria-label="Uždaryti dosjė">×</button></form>
+      </header>
+      <div id="suspect-dialog-body" class="evidence-body"></div>
+      <div id="vote-actions" class="evidence-actions vote-actions"></div>
+      <p id="vote-status" class="vote-status" role="status"></p>
+    </article>
+  </dialog>
+  <nav class="navigation" aria-label="Pagrindinės skiltys">
+    <div class="shell nav-inner">
+      <a href="#tyrimas" id="nav-tyrimas" aria-current="page">Tyrimas</a>
+      <a href="#itariamieji" id="nav-itariamieji">Įtariamieji</a>
+      <a href="#archyvas" id="nav-archyvas">Archyvas</a>
+    </div>
+  </nav>
+
+  <main class="shell main" id="main">
+    <p id="load-status" class="notice" role="status">Atverčiame bylą…</p>
+    <div class="desk" id="case-desk" hidden>
+      <div class="paper-column" id="paper-column">
+        <section id="tyrimas" class="view" aria-labelledby="day-title" hidden>
+        <article class="frame day-file" aria-labelledby="day-title">
+          <div class="file-content">
+            <p class="day-meta" id="day-meta">Bylos eiga</p>
+            <h2 tabindex="-1" id="day-title">Tyrimas</h2>
+            <div id="story" class="story"></div>
+            <aside class="clue" id="clue-box" aria-labelledby="clue-label" hidden>
+              <h3 id="clue-label" class="eyebrow">Kur ieškoti</h3>
+              <div id="clue"></div>
+            </aside>
+            <button type="button" class="quiet open-evidence" id="open-evidence" hidden>Atverti tyrimo tęsinį</button>
+          </div>
+        </article>
+        </section>
+        <section id="itariamieji" class="view frame dossier-panel" aria-labelledby="suspects-title" hidden>
+          <div class="file-content">
+            <h2 id="suspects-title" class="sr-only" tabindex="-1">Įtariamieji</h2>
+            <div id="suspect-list" class="dossiers"></div>
+          </div>
+        </section>
+        <section id="archyvas" class="view frame archive-panel" aria-labelledby="archive-title" hidden>
+          <div class="file-content">
+            <h2 id="archive-title" class="sr-only" tabindex="-1">Tyrimo archyvas</h2>
+            <div id="archive-list" class="archive-list"></div>
+          </div>
+        </section>
+      </div>
+        <section class="frame map-frame" aria-labelledby="map-title">
+          <div class="map-heading">
+            <h3 id="map-title">Įkalčių žemėlapis</h3>
+          </div>
+          <div class="map-surface">
+            <div class="map-tools" id="map-tools">
+              <form id="search" class="search" aria-describedby="search-help" role="search">
+                <label for="query" class="sr-only">Adresas arba vietovė</label>
+                <div class="search-row">
+                  <input id="query" type="search" placeholder="Adresas arba vietovė" maxlength="100" required enterkeyhint="search">
+                  <button type="submit" class="primary" id="search-submit" aria-label="Ieškoti adreso">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.4 15.4 4.1 4.1"/></svg>
+                  </button>
+                </div>
+                <small id="search-help" class="sr-only">Gali ieškoti pagal gatvę, namo numerį ar vietovę.</small>
+              </form>
+              <div id="search-status" class="map-status" role="status"></div>
+              <ul id="search-results" class="search-results" aria-label="Rasti adresai" hidden></ul>
+            </div>
+            <div id="map" aria-label="Interaktyvus Klaipėdos ir apylinkių žemėlapis" aria-describedby="zoom-hint found-count"></div>
+            <span class="sr-only" id="zoom-hint"></span>
+            <span class="sr-only" id="found-count"></span>
+            <button type="button" class="quiet map-reset" id="map-reset" aria-label="Atkurti pradinį žemėlapio vaizdą" title="Rodyti visą žemėlapį" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 9a7.8 7.8 0 1 1 .8 7.1M4.6 4.7V9h4.3"/></svg>
+            </button>
+            <p class="map-alert" id="map-alert" role="status" hidden></p>
+          </div>
+        </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span>Byla Nr. 017 · GIS tyrėjų dienoraštis</span>
+      <span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap dalyviai</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240" fill="none">
+ <defs>
+  <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4" stroke="#573f2b" stroke-opacity=".13"/></pattern>
+ </defs>
+ <rect width="360" height="240" fill="#dbccb0"/>
+ <path d="M46 240V27h250v213M56 240V38h229v202M0 201h74m216 0h70M15 224h47m246 0h52" stroke="#9e8a68" stroke-width="2"/>
+ <path d="M104 240c3-46 17-70 49-79l14-10v-24c-9-9-15-23-15-41 0-23 13-38 34-38 24 0 37 15 37 36 0 18-7 32-16 43v25l13 8c34 8 52 33 60 80H104Z" fill="#463c30"/>
+ <path d="M104 240c3-46 17-70 49-79l14-10v-24c-9-9-15-23-15-41 0-23 13-38 34-38 24 0 37 15 37 36 0 18-7 32-16 43v25l13 8c34 8 52 33 60 80H104Z" fill="url(#lines)"/>
+ <path d="m146 90 14-9 4-28 33-11 20 9 10 36 12 4c-10 10-78 10-93-1Z" fill="#322e28"/>
+ <path d="m164 152 22 17-21 26-11-34m55-9-23 17 20 26 15-35" stroke="#ac9a7a" stroke-opacity=".65" stroke-width="2"/>
+ <rect width="360" height="240" fill="url(#lines)"/>
+ <path d="M17 35V17h20m286 0h20v18M17 205v18h20m286 0h20v-18" stroke="#776342" stroke-width="2"/>
+</svg>

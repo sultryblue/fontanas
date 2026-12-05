@@ -1,0 +1,742 @@
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const views = ['tyrimas', 'itariamieji', 'archyvas'];
+  const heading = {tyrimas: 'day-title', itariamieji: 'suspects-title', archyvas: 'archive-title'};
+  const center = [55.713, 21.158];
+  const baseZoom = 12;
+  const clueZoom = 16;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrowScreen = window.matchMedia('(max-width: 760px)');
+  const touchMap = window.matchMedia('(pointer: coarse)');
+  const introDialog = $('intro-dialog');
+  const evidenceDialog = $('evidence');
+  const dates = new Intl.DateTimeFormat('lt-LT', {day:'numeric', month:'long', timeZone:'Europe/Vilnius'});
+  let release, serialized, payloadViewKey, currentId, map, pins, searchLayer;
+  let found = new Set(), storageKey, addressData, indexes, clickedAddress, localSearchSequence = 0;
+  let evidenceOrigin = null, suspectOrigin = null;
+  const suspectDialog = $('suspect-dialog');
+  let tileFailures = 0, tilesLoaded = 0;
+  const dayMap = () => new Map(release.days.map(day => [day.id, day]));
+  const newest = () => release.days.at(-1);
+  const getCurrent = () => dayMap().get(currentId);
+  const numberOf = (day) => String(day.number).padStart(2, '0');
+
+  function elem(tag, text, klass) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (klass) node.className = klass;
+    return node;
+  }
+
+  function writeText(container, value) {
+    const paragraphs = typeof value === 'string' ? value.trim().split(/\n\s*\n/u).filter(Boolean) : [];
+    container.replaceChildren(...paragraphs.map(p => elem('p', p)));
+  }
+
+  function safeAsset(value) {
+    // All media are released, site-local assets; permit no protocol, backtracking or external URL.
+    if (typeof value !== 'string' || !/^assets\/[a-zA-Z0-9._/-]+$/.test(value) || value.split('/').some(s => !s || s === '.' || s === '..')) return null;
+    return new URL(value, document.baseURI).href;
+  }
+
+  function pointOf(day) {
+    const p = day?.point;
+    return p && typeof p.lat === 'number' && typeof p.lng === 'number' &&
+      Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 ? p : null;
+  }
+
+  function dateLabel(day) {
+    if (!day) return '';
+    const date = new Date(day.date + 'T12:00:00Z');
+    return Number.isNaN(date.valueOf()) ? day.date : dates.format(date);
+  }
+
+  function readLocal(key) {
+    try { return localStorage.getItem(key); }
+    catch { return null; }
+  }
+
+  function writeLocal(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+      return true;
+    } catch { return false; }
+  }
+
+  function loadFound() {
+    try {
+      const loaded = JSON.parse(readLocal(storageKey + ':found'));
+      found = new Set(Array.isArray(loaded) ? loaded.filter(id => typeof id === 'string') : []);
+    } catch { found = new Set(); }
+  }
+
+  function currentView() {
+    const name = location.hash.slice(1);
+    return views.includes(name) ? name : 'tyrimas';
+  }
+
+  function view(name = currentView(), focus = false) {
+    for (const id of views) {
+      $(id).hidden = id !== name;
+      $('nav-' + id).toggleAttribute('data-selected', id === name);
+      if (id === name) $('nav-' + id).setAttribute('aria-current', 'page');
+      else $('nav-' + id).removeAttribute('aria-current');
+    }
+    $('case-desk').hidden = false;
+    if (!map) initializeMap();
+    if (focus) {
+      $('paper-column').scrollTop = 0;
+      $(heading[name]).focus({preventScroll: true});
+    }
+  }
+
+  function navigate(name) {
+    if (currentView() !== name || location.hash !== '#' + name) {
+      history.pushState(null, '', '#' + name);
+    }
+    view(name, true);
+  }
+
+  function renderDay() {
+    const d = getCurrent();
+    $('day-title').textContent = d?.title || 'Tyrimas dar neprasidėjo';
+    const meta = $('day-meta');
+    if (d) meta.replaceChildren(elem('span', numberOf(d) + ' diena', 'day-number'), elem('span', dateLabel(d), 'day-date'));
+    else meta.textContent = 'Bylos eiga';
+    writeText($('story'), d?.story || release.forecast || 'Pirmasis tyrimo įrašas dar nepaskelbtas. Užsuk vėliau.');
+    $('clue-box').hidden = !d?.clue;
+    writeText($('clue'), d?.clue);
+    syncEvidenceButton();
+    syncPins();
+  }
+
+  function makeMedia(data, isVideo) {
+    const url = safeAsset(data?.src);
+    if (!url) return null;
+    const figure = elem('figure');
+    const media = elem(isVideo ? 'video' : 'img');
+    media.src = url;
+    if (isVideo) {
+      media.controls = true;
+      media.preload = 'metadata';
+      media.playsInline = true;
+      media.setAttribute('aria-label', data.caption || 'Tyrimo vaizdo įrašas');
+    } else {
+      media.alt = data.alt || 'Tyrimo medžiagos nuotrauka';
+      media.decoding = 'async';
+    }
+    media.addEventListener('error', () => {
+      media.replaceWith(elem('p', isVideo ? 'Vaizdo įrašo nepavyko įkelti.' : 'Nuotraukos nepavyko įkelti.', 'notice'));
+    }, {once: true});
+    figure.append(media);
+    if (data.caption) figure.append(elem('figcaption', data.caption));
+    return figure;
+  }
+
+  function syncEvidenceButton() {
+    const day = getCurrent();
+    const button = $('open-evidence');
+    if (!day) { button.hidden = true; return; }
+    const mapped = !!pointOf(day);
+    button.hidden = mapped ? !found.has(day.id) : !(day.found || day.image || day.video);
+    button.textContent = mapped ? 'Dar kartą peržiūrėti įkaltį' : 'Atverti tyrimo tęsinį';
+  }
+
+  function showEvidence(id, fromPin = false) {
+    const day = dayMap().get(id);
+    if (!day || evidenceDialog.open) return;
+    if (fromPin) {
+      found.add(id);
+      writeLocal(storageKey + ':found', JSON.stringify([...found]));
+      syncPins();
+      syncEvidenceButton();
+      renderSuspects();
+      renderArchive();
+    }
+    const mapped = !!pointOf(day);
+    evidenceOrigin = {id, fromPin};
+    evidenceDialog.classList.toggle('clue-found', mapped);
+    const evidenceNo = $('evidence-no');
+    evidenceNo.hidden = mapped;
+    evidenceNo.textContent = mapped ? '' : numberOf(day) + ' diena · Tyrimo tęsinys';
+    $('evidence-title').textContent = mapped ? 'Įkaltis rastas' : day.title;
+    $('evidence-done').textContent = fromPin ? 'Grįžti į žemėlapį' : 'Grįžti į tyrimą';
+    const body = $('evidence-body');
+    writeText(body, day.found || 'Perskaityk šios dienos tyrėjų įrašą.');
+    for (const [media, video] of [[day.image, false], [day.video, true]]) {
+      const figure = makeMedia(media, video);
+      if (figure) body.append(figure);
+    }
+    evidenceDialog.showModal();
+    evidenceDialog.scrollTop = 0;
+    $('evidence-title').focus({preventScroll: true});
+  }
+
+  function changeDay(id, moveFocus = false) {
+    if (!dayMap().has(id)) return;
+    currentId = id;
+    renderDay();
+    if (moveFocus) $('day-title').focus({preventScroll: true});
+  }
+
+  function initializeMap() {
+    if (!window.L) {
+      $('map-alert').hidden = false;
+      $('map-alert').textContent = 'Nepavyko paleisti žemėlapio. Pabandyk atnaujinti šį puslapį.';
+      return;
+    }
+    map = L.map('map', {center, zoom: baseZoom, minZoom: 8, maxZoom: 19, scrollWheelZoom: true, zoomControl: false, touchZoom: true, doubleClickZoom: true, keyboard: true, tapHold: false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxNativeZoom: 19,
+      maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      referrerPolicy: 'strict-origin-when-cross-origin'
+    }).on('loading', () => {
+      tileFailures = 0;
+      tilesLoaded = 0;
+    }).on('tileload', () => { tilesLoaded++; }).on('tileerror', () => {
+      if (++tileFailures >= 3) {
+        $('map-alert').hidden = false;
+        $('map-alert').textContent = 'Žemėlapio fonas nepasiekiamas. Pabandyk vėliau arba patikrink ryšį.';
+      }
+    }).on('load', () => {
+      if (tilesLoaded > 0) $('map-alert').hidden = true;
+    }).addTo(map);
+    L.control.scale({position:'bottomleft', imperial:false}).addTo(map);
+    pins = L.layerGroup().addTo(map);
+    searchLayer = L.layerGroup().addTo(map);
+    map.on('zoomend', syncPins);
+    map.on('moveend', updateMapReset);
+    map.on('click', dismissSearchResults);
+    syncPins();
+  }
+
+  function updateMapReset() {
+    $('map-reset').hidden = !map || (!clickedAddress && map.getZoom() === baseZoom && map.getCenter().distanceTo(L.latLng(center)) < 20);
+  }
+
+  function syncMapText() {
+    const hasPoints = release.days.some(pointOf);
+    $('zoom-hint').textContent = !hasPoints ? 'Paskelbtų taškų dar nėra.' : map?.getZoom() >= clueZoom
+      ? 'Šiuo masteliu rodomi paskelbti įkalčiai.'
+      : touchMap.matches ? 'Priartink dukart bakstelėjęs arba pasirink adresą.' : 'Mastelį keisk pelės ratuku arba klavišais + ir −.';
+    const daysWithPoints = release.days.filter(pointOf);
+    const count = daysWithPoints.filter(d => found.has(d.id)).length;
+    $('found-count').textContent = 'Rasta: ' + count + ' / ' + daysWithPoints.length;
+  }
+
+  function syncPins() {
+    if (!release) return;
+    syncMapText();
+    if (!map || !pins) return;
+    pins.clearLayers();
+    if (map.getZoom() < clueZoom) return;
+    // Nearby identical points get slightly separated screen offsets so neither becomes inaccessible.
+    const groups = new Map();
+    for (const day of release.days.filter(pointOf)) {
+      const point = pointOf(day);
+      const key = Number(point.lat).toFixed(5) + ',' + Number(point.lng).toFixed(5);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(day);
+    }
+    for (const grouped of groups.values()) grouped.forEach((day, i) => {
+      const point = pointOf(day);
+      let where = [point.lat, point.lng];
+      if (grouped.length > 1) {
+        const a = i * 2 * Math.PI / grouped.length;
+        const centerPoint = map.project(where, map.getZoom());
+        where = map.unproject(centerPoint.add(L.point(20 * Math.cos(a), 20 * Math.sin(a))), map.getZoom());
+      }
+      const label = numberOf(day) + ' dienos įkaltis' + (found.has(day.id) ? ', rastas' : '');
+      const icon = L.divIcon({
+        className: 'pin-icon' + (found.has(day.id) ? ' is-found' : '') + (day.id === currentId ? ' is-active' : ''),
+        html: elem('span', numberOf(day)),
+        iconSize: [31, 31],
+        iconAnchor: [15, 16]
+      });
+      const marker = L.marker(where, {icon, keyboard: true, title: label, alt: label});
+      marker.on('add', () => {
+        const node = marker.getElement();
+        if (!node) return;
+        node.setAttribute('aria-label', label);
+        node.dataset.evidenceId = day.id;
+        node.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (!event.repeat) showEvidence(day.id, true);
+        });
+      });
+      marker.on('click', () => showEvidence(day.id, true));
+      marker.addTo(pins);
+    });
+  }
+
+  function field(dl, label, value) {
+    if (typeof value === 'string' && value.trim()) dl.append(elem('dt', label), elem('dd', value));
+  }
+
+  function renderSuspects() {
+    const list = $('suspect-list');
+    const actualDay = dayMap();
+    const foundUpdates = {};
+    for (const d of release.days) {
+      if (pointOf(d) && !found.has(d.id)) continue;
+      for (const s of d.suspectUpdates || []) {
+        const prev = foundUpdates[s.id] || {updates:[]};
+        foundUpdates[s.id] = {...prev, ...s, updates: s.update ? [...prev.updates, s.update] : prev.updates};
+      }
+    }
+    list.replaceChildren();
+    let number = 0;
+    for (const suspect of release.suspects) {
+      if (suspect.releaseDay && !actualDay.has(suspect.releaseDay)) continue;
+      number += 1;
+      const label = 'Įtariamasis Nr. ' + number;
+      const button = elem('button', undefined, 'suspect-card');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      const photo = elem('img', undefined, 'suspect-photo');
+      photo.src = safeAsset(suspect.image?.src) || './suspect-silhouette.svg';
+      photo.alt = '';
+      photo.loading = 'lazy';
+      photo.addEventListener('error', () => { photo.src = './suspect-silhouette.svg'; }, {once: true});
+      button.append(photo, elem('span', label, 'suspect-number'), elem('strong', suspect.initials, 'suspect-initials'));
+      const discovered = foundUpdates[suspect.id] || {updates:[]};
+      button.addEventListener('click', () => openSuspect(button, label, suspect, discovered));
+      button.dataset.voteChoice=suspect.id;
+      addSharedResult(button, suspect.id);
+      list.append(button);
+    }
+    if (!number) list.append(elem('p', 'Įtariamųjų dosjė dar neatvertos.', 'suspect-empty'));
+    const other = elem('button', undefined, 'suspect-card suspect-other');
+    const portrait = elem('span', undefined, 'suspect-photo own-suspect-portrait');
+    portrait.setAttribute('aria-hidden', 'true');
+    portrait.append(elem('span', '?', 'own-suspect-mark'));
+    other.setAttribute('aria-label', 'Siūlyti savo įtariamąjį');
+    other.append(portrait, elem('span', 'Tavo versija', 'suspect-number'),
+      elem('strong', 'Siūlyti savo įtariamąjį', 'suspect-initials own-suspect-label'));
+    other.type = 'button';
+    other.setAttribute('aria-haspopup', 'dialog');
+    other.addEventListener('click', () => openSuspect(other, 'Tyrėjo versija'));
+    other.dataset.voteChoice='__other';
+    addSharedResult(other, '__other');
+    list.append(other);
+  }
+
+  let sharedBallot = null;
+
+  function sharedEndpoint(path) {
+    if (!release?.ballotApi) return null;
+    try {
+      const base = new URL(release.ballotApi, location.href);
+      if ((base.protocol !== 'https:' && base.origin !== location.origin) ||
+          base.username || base.password || base.hash || base.search) return null;
+      return new URL(base.pathname.replace(/\/$/, '') + '/voting/' + path, base.origin);
+    } catch { return null; }
+  }
+
+  function addSharedResult(card, choice) {
+    if (!sharedEndpoint('totals') || !sharedBallot?.visible) return;
+    const percent = sharedBallot.choices.find(x => x.choice === choice)?.percent || 0;
+    const wrap = elem('span', undefined, 'suspect-result');
+    const strip = elem('span', undefined, 'suspect-vote-track');
+    strip.setAttribute('aria-hidden', 'true');
+    const bar = elem('span', undefined, 'suspect-vote-bar');
+    bar.style.width = percent + '%';
+    strip.append(bar);
+    wrap.append(strip, elem('span', percent + ' %'));
+    card.append(wrap);
+  }
+
+  async function loadSharedTotals() {
+    const endpoint = sharedEndpoint('totals');
+    if (!endpoint) { sharedBallot = null; return; }
+    try {
+      const key=readLocal(storageKey+':shared-vote:key');
+      const headers=/^[a-f0-9]{64}$/.test(key||'')?{'x-vote-key':key}:{};
+      const res = await fetch(endpoint, {cache:'no-store', credentials:'omit',headers});
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      if (!['waiting','open','closed'].includes(data.phase) || !Array.isArray(data.choices) ||
+          data.choices.some(x=>typeof x.choice !== 'string' || !Number.isInteger(x.percent) || x.percent<0 || x.percent>100)) throw Error();
+      sharedBallot = data;
+      document.querySelectorAll('.suspect-card').forEach(card=>{
+        card.querySelector('.suspect-result')?.remove();
+        addSharedResult(card, card.dataset.voteChoice);
+      });
+    } catch { sharedBallot=null; }
+  }
+
+  function sharedVote(actions,status,suspect) {
+    const choice=suspect?.id || '__other';
+    const form=elem('form',undefined,'demo-vote');
+    let note;
+    if(!suspect) {
+      const label=elem('label','Kita tavo versija (nebūtina)');
+      label.htmlFor='own-suspect'; note=elem('textarea');note.id='own-suspect';note.rows=2;note.maxLength=150;
+      note.placeholder='Aprašyk tik išgalvotą įtariamąjį.';
+      form.append(label,note);
+    }
+    form.append(elem('p','Balsas anoniminis. Iš tos pačios naršyklės pasirinkimą gali pakeisti. Į pasiūlymą nerašyk tikrų vardų.', 'vote-note'));
+    const button=elem('button',suspect?'Patvirtinti balsą':'Balsuoti už kitą versiją','primary');
+    button.type='submit';form.append(button);actions.append(form);
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();button.disabled=true;status.textContent='Siunčiame balsą…';
+      try{
+        const slot=storageKey+':shared-vote:key';
+        let key=readLocal(slot);
+        if(!key||!/^[a-f0-9]{64}$/.test(key)){
+          key=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+          if(!writeLocal(slot,key))throw Error('Kad galėtum balsuoti, leisk šiai svetainei išsaugoti naršyklės duomenis.');
+        }
+        const res=await fetch(sharedEndpoint('ballot'),{method:'POST',credentials:'omit',
+          headers:{'content-type':'application/json'},body:JSON.stringify({key,choice,theory:note?.value.trim()||''})});
+        const data=await res.json();
+        if(!res.ok||data.saved!==true)throw Error(data.error||'Balso išsaugoti nepavyko.');
+        status.textContent='Balsas įskaitytas. Juosteles ir procentus matysi prie kortelių.';
+        void loadSharedTotals();
+      }catch(e){status.textContent=e.message||'Balso išsaugoti nepavyko.';}
+      finally{button.disabled=false;}
+    });
+  }
+
+  function ballotLink() {
+    try {
+      const url = new URL(release.ballotUrl);
+      return url.protocol === 'https:' && ['forms.office.com','forms.cloud.microsoft','forms.microsoft.com','forms.gle','docs.google.com'].includes(url.hostname) ? url.href : null;
+    } catch { return null; }
+  }
+
+  function openSuspect(origin, label, suspect, discovered) {
+    suspectOrigin = origin;
+    $('suspect-dialog-label').textContent = label;
+    const title = $('suspect-dialog-title');
+    title.textContent = suspect?.initials || 'Siūlyk savo įtariamąjį';
+    const body = $('suspect-dialog-body'), actions = $('vote-actions'), status = $('vote-status');
+    body.replaceChildren();
+    actions.replaceChildren();
+    status.textContent = '';
+    if (suspect) {
+      const portrait = safeAsset(suspect.image?.src);
+      if (portrait) {
+        const image = elem('img', undefined, 'suspect-dialog-photo');
+        image.src = portrait; image.alt = suspect.image.alt || 'Išgalvoto įtariamojo nuotrauka';
+        image.addEventListener('error', () => image.remove(), {once:true});
+        body.append(image);
+      }
+      const dl = elem('dl', undefined, 'suspect-facts');
+      field(dl, 'Padalinys', suspect.department);
+      field(dl, 'Būsena', discovered.status || suspect.status || 'Tikrinama');
+      field(dl, 'Ką veikia', suspect.bio);
+      field(dl, 'Įpročiai', suspect.habit);
+      field(dl, 'Kodėl tikriname', suspect.suspicion);
+      field(dl, 'Alibi', discovered.alibi || suspect.alibi);
+      field(dl, 'Tyrėjų užrašai', discovered.updates.join('\n\n'));
+      body.append(dl);
+    }
+    const ballot = ballotLink();
+    if (sharedEndpoint('ballot')) {
+      if(sharedBallot?.phase==='closed')body.append(elem('p','Balsavimas baigtas.','vote-note'));
+      else if(sharedBallot?.phase==='waiting')body.append(elem('p','Balsavimas dar neprasidėjo.','vote-note'));
+      else sharedVote(actions,status,suspect);
+    } else if (ballot) {
+      body.append(elem('p', suspect
+        ? 'Balsavimo formoje pasirink „' + suspect.initials + '“.'
+        : 'Balsavimo formoje pasirink atsakymo variantą kitam įtariamajam ir aprašyk savo versiją. Nenurodyk tikrų kolegų vardų ar kitų asmens duomenų.'));
+      const link = elem('a', suspect ? 'Balsuoti už ' + suspect.initials : 'Pateikti savo įtariamąjį', 'ballot-link');
+      link.href = ballot;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      actions.append(link);
+    } else if (release.mode === 'demo') {
+      const key = storageKey + ':demo-vote';
+      let saved;
+      try { saved = JSON.parse(readLocal(key)); } catch {}
+      const choice = suspect?.id || '__other';
+      const form = elem('form', undefined, 'demo-vote');
+      let input;
+      if (!suspect) {
+        const label = elem('label', 'Ką įtari ir kodėl?');
+        label.htmlFor = 'own-suspect';
+        input = elem('textarea');
+        input.id = 'own-suspect'; input.rows = 3; input.maxLength = 400; input.required = true;
+        input.value = saved?.choice === choice && typeof saved.note === 'string' ? saved.note : '';
+        input.placeholder = 'Pvz., paslaptingą svečią su žibintu…';
+        form.append(label, input);
+      }
+      form.append(elem('p', 'Bandomasis balsas lieka tik šioje naršyklėje. Niekam jo nesiunčiame.', 'vote-note'));
+      const save = elem('button', suspect ? 'Balsuoti už ' + suspect.initials : 'Išsaugoti pasiūlymą', 'primary');
+      save.type = 'submit';
+      form.append(save);
+      actions.append(form);
+      if (saved?.choice === choice) status.textContent = 'Šis pasirinkimas išsaugotas.';
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const note = input?.value.trim();
+        if (input && !note) { status.textContent = 'Įrašyk, ką įtari.'; input.focus(); return; }
+        status.textContent = writeLocal(key, JSON.stringify({choice, note}))
+          ? 'Bandomasis balsas išsaugotas. Pasirinkimą gali pakeisti.'
+          : 'Šioje naršyklėje balso išsaugoti nepavyko.';
+      });
+    } else {
+      body.append(elem('p', 'Bendras balsavimas dar neatvertas.', 'vote-note'));
+    }
+    suspectDialog.showModal();
+    suspectDialog.scrollTop = 0;
+    title.focus({preventScroll: true});
+  }
+
+  function renderArchive() {
+    const list = $('archive-list');
+    list.replaceChildren();
+    for (const day of [...release.days].reverse()) {
+      const row = elem('article', undefined, 'archive-entry frame');
+      const desc = elem('div', undefined, 'archive-summary');
+      const date = elem('p', numberOf(day) + ' diena · ' + dateLabel(day), 'archive-time');
+      desc.append(date, elem('h3', day.title), elem('p', !pointOf(day) ? 'Dienoraščio įrašas' : found.has(day.id) ? 'Įkaltis rastas' : 'Įkaltis dar nerastas', 'archive-status'));
+      const button = elem('button', 'Atverti', 'quiet');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Atverti ' + day.number + ' dieną: ' + day.title);
+      button.addEventListener('click', () => { changeDay(day.id); navigate('tyrimas'); });
+      row.append(desc, button);
+      list.append(row);
+    }
+    if (!list.children.length) list.append(elem('p', 'Archyvas bus pildomas paskelbus tyrimo dienas.', 'notice'));
+  }
+
+  function canonical(text) {
+    return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+      .replace(/\b(gatve|gatves|g)\b/g, 'g')
+      .replace(/\b(prospektas|prospekto|pr)\b/g, 'pr')
+      .replace(/\b(aleja|alejos|al)\b/g, 'al')
+      .replace(/\b(aikste|aikstes|a)\b/g, 'a')
+      .replace(/\b(plentas|plento|pl)\b/g, 'pl')
+      .replace(/\b(kelias|kelio|kl)\b/g, 'kl')
+      .replace(/\b(skersgatvis|skersgatvio|skg)\b/g, 'skg')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function addressScore(needle, haystack, tokens) {
+    if (haystack === needle) return 12000;
+    let score = haystack.startsWith(needle + ' ') ? 8000 : haystack.includes(' ' + needle + ' ') ? 5000 : 0;
+    const sourceWords = haystack.split(' ');
+    for (const word of tokens) {
+      if (sourceWords.includes(word)) score += 290;
+      else if (!/^[0-9]/.test(word) && word.length >= 3 && sourceWords.some(w => w.startsWith(word))) score += 65;
+      else return -1;
+    }
+    return score - Math.min(150, sourceWords.length * 3);
+  }
+
+  async function getAddresses() {
+    if (indexes) return indexes;
+    const response = await fetch('./addresses.json', {credentials: 'same-origin'});
+    if (!response.ok) throw new Error('address index unavailable');
+    addressData = await response.json();
+    if (!Array.isArray(addressData.rows)) throw new Error('invalid address index');
+    indexes = addressData.rows.filter(row =>
+      Array.isArray(row) && typeof row[0] === 'string' && Number.isFinite(row[1]) && Number.isFinite(row[2]))
+      .map(row => [canonical(row[0]), row]);
+    if (addressData.source) {
+      function publicLink(label, target, tooltip) {
+        try {
+          const url = new URL(target);
+          if (url.protocol !== 'https:') return label;
+          const link = elem('a', label);
+          link.href = url.href; link.target = '_blank'; link.rel = 'noopener';
+          if (tooltip) link.title = tooltip;
+          return link;
+        } catch { return label; }
+      }
+      const source = publicLink('VĮ Registrų centras', addressData.sourceUrl, addressData.source);
+      const positions = publicLink('Geoportal.lt / SSVA', addressData.coordinatesSourceUrl, addressData.coordinatesSource);
+      const license = publicLink(addressData.license || 'Duomenų licencija', addressData.licenseUrl, addressData.changes);
+      $('search-help').replaceChildren('Adresai: ', source, ' · ', positions, ' · ', license,
+        '. Pritaikyta žaidimui; užklausa lieka naršyklėje.');
+    }
+    return indexes;
+  }
+
+  function selectAddress(row) {
+    if (!map || !searchLayer) return;
+    clickedAddress = row[0];
+    searchLayer.clearLayers();
+    L.circleMarker([row[1],row[2]], {radius: 8, color: '#10445c', weight: 3, fillColor: '#f5fbff', fillOpacity: 1})
+      .bindTooltip(elem('span', row[0]), {direction: 'top', offset: [0,-5]})
+      .addTo(searchLayer).openTooltip();
+    const zoom = row[3] === 'place' ? 13 : row[3] === 'street' ? 16 : 17;
+    map.setView([row[1],row[2]], zoom, {animate: !reducedMotion.matches});
+    $('search-results').hidden = true;
+    $('search-status').textContent = 'Žemėlapyje: ' + clickedAddress;
+    $('search-status').classList.add('sr-only');
+    updateMapReset();
+    $('map').focus({preventScroll: true});
+    if (narrowScreen.matches) $('map-title').scrollIntoView({block: 'start'});
+  }
+
+  $('search').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const query = canonical($('query').value);
+    const result = $('search-results');
+    const seq = ++localSearchSequence;
+    $('search-status').classList.remove('sr-only');
+    result.replaceChildren();
+    result.hidden = true;
+    if (query.length < 2 && !/^\d$/u.test(query)) { $('search-status').textContent = 'Įrašyk bent dvi raides arba namo numerį.'; return; }
+    if (!map) { $('search-status').textContent = 'Žemėlapis dar nepasiekiamas.'; return; }
+    $('search-submit').disabled = true;
+    $('search-status').textContent = 'Ieškome…';
+    try {
+      const idx = await getAddresses();
+      if (seq !== localSearchSequence) return;
+      const words = query.split(' ');
+      const hits = [];
+      for (const [key, row] of idx) {
+        let score = addressScore(query, key, words);
+        if (score < 0) continue;
+        if (!words.some(word => /^[0-9]/.test(word))) {
+          if (row[3] === 'street') score += 650;
+          else if (row[3] === 'place') score += 500;
+        }
+        hits.push({score, row});
+      }
+      hits.sort((a,b) => b.score - a.score || a.row[0].localeCompare(b.row[0], 'lt', {numeric: true}));
+      for (const {row} of hits.slice(0,8)) {
+        const input = elem('button', row[0], 'quiet');
+        input.type = 'button';
+        input.addEventListener('click', () => selectAddress(row));
+        const li = elem('li'); li.append(input); result.append(li);
+      }
+      result.hidden = !hits.length;
+      $('search-status').textContent = hits.length
+        ? (hits.length > 8 ? 'Rodomi 8 tiksliausi rezultatai. Pasirink adresą.' : 'Pasirink adresą iš sąrašo.')
+        : 'Nieko neradome. Patikslink gatvę ar vietovę arba pabandyk be namo numerio.';
+    } catch {
+      $('search-status').textContent = 'Adresų rodyklė nepasiekiama. Žemėlapį gali naršyti rankiniu būdu.';
+    } finally { if (seq === localSearchSequence) $('search-submit').disabled = false; }
+  });
+
+  function dismissSearchResults() {
+    ++localSearchSequence;
+    $('search-submit').disabled = false;
+    $('search-results').hidden = true;
+    $('search-status').textContent = '';
+  }
+  $('map-tools').addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || ($('search-results').hidden && !$('search-status').textContent)) return;
+    event.preventDefault();
+    dismissSearchResults();
+    $('query').focus({preventScroll: true});
+  });
+  touchMap.addEventListener('change', () => release && syncMapText());
+  $('map-reset').addEventListener('click', () => {
+    clickedAddress = undefined;
+    map?.setView(center, baseZoom, {animate: false});
+    searchLayer?.clearLayers();
+    $('query').value = '';
+    dismissSearchResults();
+    $('map').focus({preventScroll:true});
+    updateMapReset();
+  });
+  for (const id of views) $('nav-' + id).addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !release) return;
+    e.preventDefault(); navigate(id);
+  });
+  window.addEventListener('hashchange', () => release && view(currentView()));
+  function openIntro() {
+    if (introDialog.open || !$('intro').textContent.trim()) return;
+    introDialog.showModal();
+  }
+  $('close-intro').addEventListener('click', () => introDialog.close());
+  introDialog.addEventListener('close', () => {
+    try { sessionStorage.setItem(storageKey + ':intro-seen', '1'); } catch {}
+    const target = $('nav-' + currentView());
+    target?.focus({preventScroll:true});
+  });
+  $('open-evidence').addEventListener('click', () => showEvidence(currentId));
+  $('evidence-close').addEventListener('click', () => evidenceDialog.close());
+  evidenceDialog.addEventListener('close', () => {
+    $('evidence-body').querySelectorAll('video').forEach(video => video.pause());
+    let target = $('open-evidence');
+    if (evidenceOrigin?.fromPin) {
+      target = Array.from($('map').querySelectorAll('[data-evidence-id]')).find(el => el.dataset.evidenceId === evidenceOrigin.id) || $('map');
+    }
+    if ($('tyrimas').hidden && !evidenceOrigin?.fromPin) target = $('nav-' + currentView());
+    target?.focus({preventScroll: true});
+    evidenceOrigin = null;
+  });
+  suspectDialog.addEventListener('close', () => {
+    (suspectOrigin?.isConnected ? suspectOrigin : $('nav-itariamieji')).focus({preventScroll: true});
+    if(sharedEndpoint('totals') && sharedBallot?.visible) {
+      document.querySelectorAll('.suspect-card').forEach(card=>{
+        card.querySelector('.suspect-result')?.remove();
+        addSharedResult(card, card.dataset.voteChoice);
+      });
+    }
+    suspectOrigin = null;
+  });
+
+  function usePayload(data) {
+    if (!data || !Array.isArray(data.days) || !Array.isArray(data.suspects)) throw new Error('invalid release');
+    const keepNewest = !currentId || currentId === newest()?.id;
+    const first = !release;
+    release = {...data, days: [...data.days].sort((a,b) => a.number - b.number)};
+    if (first) {
+      storageKey = 'fontano-017:' + release.mode + ':' + location.pathname;
+      loadFound();
+      if (release.title && $('site-title').textContent.trim() !== release.title) $('site-title').textContent = release.title;
+      document.title = $('site-title').textContent + ' · Byla Nr. 017';
+      writeText($('intro'), release.intro);
+      const logo = safeAsset(release.logo?.src);
+      if (logo) {
+        const image = document.querySelector('.intro-seal');
+        image.addEventListener('error', () => { image.src = 'seal.svg'; image.alt = ''; }, {once:true});
+        image.src = logo;
+        image.alt = release.logo.alt || '';
+      }
+      $('load-status').hidden = true;
+    }
+    if (!release.days.length) renderDay();
+    else changeDay(first && release.mode === 'demo' ? release.days[0].id : keepNewest || !dayMap().has(currentId) ? newest().id : currentId);
+    renderSuspects();
+    renderArchive();
+    void loadSharedTotals();
+    view();
+    if (first) {
+      let seen = false;
+      try { seen = sessionStorage.getItem(storageKey + ':intro-seen') === '1'; } catch {}
+      if (!seen && currentView() === 'tyrimas') openIntro();
+    }
+  }
+
+  async function refresh(initial = false) {
+    try {
+      const response = await fetch('./data.json', {cache: 'no-store', credentials: 'same-origin'});
+      if (!response.ok) throw new Error('release unavailable');
+      const next = await response.text();
+      if (next !== serialized) {
+        const payload = JSON.parse(next);
+        // Publishing again with only a new build timestamp must not interrupt playback or keyboard focus.
+        const {asOf: _, ...visibleContent} = payload;
+        const key = JSON.stringify(visibleContent);
+        if (key !== payloadViewKey) usePayload(payload);
+        payloadViewKey = key;
+        serialized = next;
+      }
+    } catch {
+      if (!initial) return;
+      $('load-status').replaceChildren(elem('span', 'Bylos duomenų nepavyko įkelti. '));
+      const retry = elem('button', 'Bandyti dar kartą', 'quiet');
+      retry.type = 'button';
+      retry.addEventListener('click', () => { $('load-status').textContent = 'Atverčiame bylą…'; refresh(true); }, {once:true});
+      $('load-status').append(retry);
+    }
+  }
+
+  refresh(true);
+  setInterval(() => { if (!document.hidden && release?.mode === 'live') refresh(); if (!document.hidden && currentView()==='itariamieji' && sharedEndpoint('totals')) void loadSharedTotals(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && release?.mode === 'live') refresh(); });
+})();
