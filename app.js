@@ -18,7 +18,11 @@
   const suspectDialog = $('suspect-dialog');
   let tileFailures = 0, tilesLoaded = 0;
   const dayMap = () => new Map(release.days.map(day => [day.id, day]));
-  const newest = () => release.days.at(-1);
+  const newest = () => {
+    const last = release.days.at(-1);
+    // When the clue and a short follow-up appear together, open the mapped clue first.
+    return release.days.find(d => d.date === last?.date && d.time === last.time && pointOf(d)) || last;
+  };
   const getCurrent = () => dayMap().get(currentId);
   const numberOf = (day) => String(day.number).padStart(2, '0');
 
@@ -99,6 +103,52 @@
     view(name, true);
   }
 
+  const releaseFormat = new Intl.DateTimeFormat('lt-LT', {
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+    hourCycle: 'h23', timeZone: 'Europe/Vilnius'
+  });
+  let nextUrgentFetch = 0;
+  function stepDay(delta) {
+    const index = release?.days.findIndex(d => d.id === currentId) ?? -1;
+    const target = index < 0 ? null : release.days[index + delta];
+    if (target) {
+      changeDay(target.id, true);
+      $('day-title').closest('.day-file').scrollTop = 0;
+    }
+  }
+  $('entry-prev').addEventListener('click', () => stepDay(-1));
+  $('entry-next').addEventListener('click', () => stepDay(1));
+  function updateCaseBar() {
+    const isCase = !!release && currentView() === 'tyrimas';
+    const target = release?.mode === 'live' && release.nextReleaseAt ? Date.parse(release.nextReleaseAt) : NaN;
+    const previous = $('entry-prev'), next = $('entry-next');
+    const index = isCase ? release.days.findIndex(d => d.id === currentId) : -1;
+    const quick = index >= 0 && release.days.length > 1;
+    previous.hidden = !quick || index === 0;
+    next.hidden = !quick || index === release.days.length - 1;
+    if (!next.hidden) next.textContent = release.days[index].date === release.days[index+1].date ? 'Kitas šios dienos įrašas' : 'Kitas įrašas';
+    $('entries-quick').hidden = !quick;
+    const hasClock = isCase && Number.isFinite(target);
+    $('case-update').hidden = !isCase || !(hasClock || quick);
+    $('release-clock').hidden = !hasClock;
+    if (!hasClock) return;
+    const now = Date.now(), seconds = Math.max(0, Math.ceil((target - now) / 1000));
+    const clock = $('release-countdown'), label = $('release-label');
+    const copy = seconds ? 'Byla tiriama. Iki naujo įrašo' : 'Naujas įrašas ruošiamas parodyti…';
+    if (label.textContent !== copy) label.textContent = copy;
+    clock.hidden = seconds === 0;
+    if (seconds) {
+      const pad = x => String(x).padStart(2, '0');
+      const days = Math.floor(seconds/86400), parts = [Math.floor(seconds/3600)%24, Math.floor(seconds/60)%60, seconds%60];
+      clock.textContent = (days ? days + ' d. ' : '') + parts.map(pad).join(':');
+      clock.title = 'Planuojama ' + releaseFormat.format(target) + ' Lietuvos laiku';
+      clock.dateTime = 'PT' + seconds + 'S';
+    } else if (!document.hidden && now >= nextUrgentFetch) {
+      nextUrgentFetch = now + 15000;
+      void refresh();
+    }
+  }
+
   function renderDay() {
     const d = getCurrent();
     $('day-title').textContent = d?.title || 'Tyrimas dar neprasidėjo';
@@ -110,6 +160,7 @@
     writeText($('clue'), d?.clue);
     syncEvidenceButton();
     syncPins();
+    updateCaseBar();
   }
 
   function makeMedia(data, isVideo) {
@@ -742,6 +793,7 @@
   }
 
   refresh(true);
+  setInterval(updateCaseBar, 1000);
   setInterval(() => { if (!document.hidden && release?.mode === 'live') refresh(); if (!document.hidden && currentView()==='itariamieji' && sharedEndpoint('totals')) void loadSharedTotals(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && release?.mode === 'live') refresh(); });
 })();

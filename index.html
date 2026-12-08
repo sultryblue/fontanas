@@ -10,7 +10,7 @@
   <title>Fontano paslaptis · Byla Nr. 017</title>
   <link rel="icon" href="seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor-leaflet.css">
-  <link rel="stylesheet" href="style.css?v=20261208-2">
+  <link rel="stylesheet" href="style.css?v=20261208-noon">
   <script defer src="vendor-leaflet.js"></script>
   <script>
     if (location.origin === 'https://sultryblue.github.io' && location.pathname === '/fontanas/' && !location.search) {
@@ -22,7 +22,7 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=fontano-analytics-1"></script>
+  <script defer src="app.js?v=20261208-noon"></script>
 </head>
 <body>
   <a class="skip" href="#main">Pereiti prie turinio</a>
@@ -89,6 +89,16 @@
 
   <main class="shell main" id="main">
     <p id="load-status" class="notice" role="status">Atverčiame bylą…</p>
+    <div class="case-update" id="case-update" hidden>
+      <div class="release-clock" id="release-clock" hidden>
+        <span id="release-label" role="status"></span>
+        <time id="release-countdown" role="timer" aria-live="off"></time>
+      </div>
+      <div class="entries-quick" id="entries-quick" hidden aria-label="Tyrimo įrašų navigacija">
+        <button type="button" class="quiet" id="entry-prev">Ankstesnis įrašas</button>
+        <button type="button" class="quiet" id="entry-next">Kitas įrašas</button>
+      </div>
+    </div>
     <div class="desk" id="case-desk" hidden>
       <div class="paper-column" id="paper-column">
         <section id="tyrimas" class="view" aria-labelledby="day-title" hidden>
