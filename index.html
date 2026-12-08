@@ -12,7 +12,17 @@
   <link rel="stylesheet" href="vendor-leaflet.css">
   <link rel="stylesheet" href="style.css?v=20261208-2">
   <script defer src="vendor-leaflet.js"></script>
-  <script defer src="app.js"></script>
+  <script>
+    if (location.origin === 'https://sultryblue.github.io' && location.pathname === '/fontanas/' && !location.search) {
+      window.goatcounter = {path: '/fontanas/', referrer: '', title: 'Fontano paslaptis'};
+      const script = document.createElement('script');
+      script.dataset.goatcounter = 'https://sultryblue.goatcounter.com/count';
+      script.src = 'https://gc.zgo.at/count.js';
+      script.async = true;
+      document.head.append(script);
+    }
+  </script>
+  <script defer src="app.js?v=fontano-analytics-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Pereiti prie turinio</a>

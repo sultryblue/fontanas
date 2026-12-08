@@ -170,6 +170,11 @@
       if (figure) body.append(figure);
     }
     evidenceDialog.showModal();
+    if (mapped && typeof window.goatcounter?.count === 'function') {
+      try {
+        window.goatcounter.count({path: 'ikalcio-atidarymas', title: 'Įkalčio atidarymas', referrer: '', event: true});
+      } catch { /* The game works without analytics. */ }
+    }
     evidenceDialog.scrollTop = 0;
     $('evidence-title').focus({preventScroll: true});
   }
