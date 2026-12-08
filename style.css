@@ -653,8 +653,9 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 }
 
 /* Fiction notice: hover for a mouse, native disclosure for touch and keyboard. */
-.fiction-help{position:relative;z-index:2;width:max-content;margin:0 0 .45rem auto}
-.fiction-toggle summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:44px;height:44px;
+.dossier-panel > .file-content{padding-block-start:2.1rem}
+.fiction-help{position:absolute;inset-block-start:.1rem;inset-inline-end:.28rem;z-index:2;width:max-content;margin:0}
+.fiction-toggle summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:40px;height:32px;
   border-radius:50%;color:var(--burgundy);font:700 1.18rem/1 var(--book);
   background:radial-gradient(circle,transparent 11px,var(--surface-rule) 11.5px 12.5px,transparent 13px)}
 .fiction-toggle summary::-webkit-details-marker{display:none}
