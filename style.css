@@ -378,7 +378,7 @@ body{margin:clamp(.42rem,1.05vw,.85rem);min-height:calc(100vh - 2*clamp(.42rem,1
 .clue h3,.eyebrow,.suspect-number,.suspect-initials{font-family:var(--case-label);font-weight:650}
 #clue-label{color:var(--burgundy);letter-spacing:.15em}
 .clue{border-color:#bca26a}
-.story,.clue p,.evidence-body,.intro-text,.section-lead,.demo-vote textarea,.suspect-facts dd{font:500 1.24rem/1.44 var(--book)}
+.story,.fiction-note,.clue p,.evidence-body,.intro-text,.section-lead,.demo-vote textarea,.suspect-facts dd{font:500 1.24rem/1.44 var(--book)}
 button.primary,button.quiet{font:650 .82rem/1.24 var(--case-label);letter-spacing:.035em}
 button.primary,.open-evidence,.archive-entry button.quiet{text-transform:uppercase}
 button.primary,.day-file button.open-evidence,.archive-entry button.quiet{color:var(--ivory);background:var(--burgundy);border:1px solid #b5945d}
@@ -506,7 +506,7 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 .suspect-vote-track{display:block;width:100%;height:.3rem;background:#e4d7ba;border-radius:20px;overflow:hidden}
 .suspect-vote-bar{display:block;height:100%;background:var(--burgundy);border-radius:20px}
 
-.fiction-note{font:500 1rem/1.35 var(--book,serif);margin:0 0 .65rem;color:var(--ink,#20372e)}
+.fiction-note{margin:0 0 .65rem;color:var(--ink,#20372e)}
 #suspect-dialog-body .suspect-dialog-photo{display:block;width:min(100%,26rem);height:clamp(9rem,33vw,13.25rem);max-height:13.25rem;object-fit:cover;object-position:center 42%;margin:0 auto .8rem}
 .intro-team{display:block;width:min(100%,clamp(12rem,24vw,15rem));height:auto;max-height:24vh;max-height:24svh;object-fit:contain;margin:0 auto .55rem}
 @media (max-width:620px){
@@ -538,7 +538,7 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
   .main{min-height:0;padding-block:.6rem 1rem}
   .desk{padding-top:2rem;--panel-height:clamp(220px,calc(100svh - 270px),545px)}
   .file-content{padding:1rem clamp(.8rem,2vw,1.3rem)}
-  .story,.clue p{font-size:clamp(1.02rem,1.6vw,1.16rem);line-height:1.39}
+  .story,.fiction-note,.clue p{font-size:clamp(1.02rem,1.6vw,1.16rem);line-height:1.39}
   .file-content h2{font-size:clamp(1.16rem,2.2vw,1.7rem)}
   #map-title{font-size:clamp(1.02rem,2vw,1.37rem)}
 }
