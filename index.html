@@ -10,7 +10,7 @@
   <title>Fontano paslaptis · Byla Nr. 017</title>
   <link rel="icon" href="seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet.css?v=20261208-restored">
-  <link rel="stylesheet" href="style.css?v=20261208-fiction-note">
+  <link rel="stylesheet" href="style.css?v=20261208-suspect-help">
   <script defer src="vendor/leaflet.js?v=20261208-restored"></script>
   <script>
     if (location.origin === 'https://sultryblue.github.io' && location.pathname === '/fontanas/' && !location.search) {
@@ -129,7 +129,12 @@
         <section id="itariamieji" class="view frame dossier-panel" aria-labelledby="suspects-title" hidden>
           <div class="file-content">
             <h2 id="suspects-title" class="sr-only" tabindex="-1">Įtariamieji</h2>
-            <p class="fiction-note">Įtariamieji ir jų nuotraukos išgalvoti.<br>Bet koks sutapimas su realybe yra visiškai atsitiktinis :))</p>
+            <div class="fiction-help">
+              <details class="fiction-toggle">
+                <summary aria-label="Apie išgalvotus įtariamuosius" aria-controls="fiction-note">?</summary>
+              </details>
+              <p class="fiction-note" id="fiction-note">Įtariamieji ir jų nuotraukos išgalvoti.<br>Bet koks sutapimas su realybe yra visiškai atsitiktinis :))</p>
+            </div>
             <div id="suspect-list" class="dossiers"></div>
           </div>
         </section>
