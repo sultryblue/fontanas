@@ -740,17 +740,33 @@
   function startCaseMusic() {
     if (!musicMuted && soundtrack.paused) playSoundtrack();
   }
-  $('start-case').addEventListener('click', startCaseMusic);
+  let pointerClosedIntro = false;
+  function noteIntroInput(event) {
+    pointerClosedIntro = event.detail > 0;
+    startCaseMusic();
+  }
+  $('start-case').addEventListener('click', noteIntroInput);
   evidenceDialog.addEventListener('play', event => {
     if (event.target instanceof HTMLVideoElement) pauseSoundtrack();
   }, true);
-  $('close-intro').addEventListener('click', () => {
-    startCaseMusic();
+  $('close-intro').addEventListener('click', (event) => {
+    noteIntroInput(event);
     introDialog.close();
   });
   introDialog.addEventListener('close', () => {
     try { sessionStorage.setItem(storageKey + ':intro-seen', '1'); } catch {}
     const target = $('nav-' + currentView());
+    if (pointerClosedIntro && target) {
+      target.classList.add('intro-pointer-focus');
+      const clearPointerFocus = () => {
+        target.classList.remove('intro-pointer-focus');
+        target.removeEventListener('blur', clearPointerFocus);
+        document.removeEventListener('keydown', clearPointerFocus, true);
+      };
+      target.addEventListener('blur', clearPointerFocus, {once:true});
+      document.addEventListener('keydown', clearPointerFocus, {once:true,capture:true});
+    }
+    pointerClosedIntro = false;
     target?.focus({preventScroll:true});
   });
   $('open-evidence').addEventListener('click', () => showEvidence(currentId));

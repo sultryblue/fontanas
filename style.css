@@ -585,3 +585,18 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 @media(min-width:1060px){
   .case-navigation .nav-inner{width:min(36rem,calc(100% - 36rem))}
 }
+
+/* Broader desktop cover with the original vector proportions. */
+.footer{padding-block:.65rem}
+.footer .footer-inner{font-size:.75rem;line-height:1.35;column-gap:1rem}
+.nav-inner a.intro-pointer-focus:focus{outline:none}
+@media(min-width:761px){
+  .masthead-inner{padding-block:clamp(1.05rem,2vw,1.42rem) .27rem}
+  .hero-copy{width:min(87%,36.75rem);padding-block:.7rem .8rem}
+  .cover-art{width:min(100%,30.5rem)}
+}
+@media(min-width:761px) and (max-height:820px){
+  .masthead-inner{padding-block:clamp(.65rem,1.45vh,1.05rem) .16rem}
+  .hero-copy{width:min(87%,27rem);padding-block:.25rem .25rem}
+  .cover-art{width:min(100%,clamp(14.75rem,40vh,20.5rem))}
+}
