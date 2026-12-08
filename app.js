@@ -128,7 +128,7 @@
     if (!next.hidden) next.textContent = release.days[index].date === release.days[index+1].date ? 'Kitas šios dienos įrašas' : 'Kitas įrašas';
     $('entries-quick').hidden = !quick;
     const hasClock = isCase && Number.isFinite(target);
-    $('case-update').hidden = !isCase || !(hasClock || quick);
+    $('case-update').hidden = !release;
     $('release-clock').hidden = !hasClock;
     if (!hasClock) return;
     const now = Date.now(), seconds = Math.max(0, Math.ceil((target - now) / 1000));
@@ -707,6 +707,33 @@
     if (introDialog.open || !$('intro').textContent.trim()) return;
     introDialog.showModal();
   }
+  const soundtrack = $('case-music');
+  const musicToggle = $('music-toggle');
+  function reflectMusic() {
+    musicToggle.setAttribute('aria-pressed', String(!soundtrack.paused));
+    musicToggle.title = soundtrack.paused ? 'Įjungti foninę muziką' : 'Išjungti foninę muziką';
+  }
+  function playSoundtrack() {
+    $('music-status').textContent = '';
+    // This must run synchronously inside a click, including on iOS Safari.
+    void soundtrack.play().catch(error => {
+      if (error?.name !== 'AbortError') $('music-status').textContent = 'Muzika nepasileido. Pabandyk paspausti „Muzika“.';
+      reflectMusic();
+    });
+  }
+  soundtrack.addEventListener('play', reflectMusic);
+  soundtrack.addEventListener('pause', reflectMusic);
+  soundtrack.addEventListener('error', reflectMusic);
+  function pauseSoundtrack() {
+    soundtrack.pause();
+    reflectMusic();
+  }
+  musicToggle.addEventListener('click', () => soundtrack.paused ? playSoundtrack() : pauseSoundtrack());
+  $('start-case').addEventListener('click', playSoundtrack);
+  $('start-silent').addEventListener('click', pauseSoundtrack);
+  evidenceDialog.addEventListener('play', event => {
+    if (event.target instanceof HTMLVideoElement) pauseSoundtrack();
+  }, true);
   $('close-intro').addEventListener('click', () => introDialog.close());
   introDialog.addEventListener('close', () => {
     try { sessionStorage.setItem(storageKey + ':intro-seen', '1'); } catch {}

@@ -539,3 +539,29 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
   .file-content h2{font-size:clamp(1.16rem,2.2vw,1.7rem)}
   #map-title{font-size:clamp(1.02rem,2vw,1.37rem)}
 }
+
+/* Background music is opt-in and remains controllable in every view. */
+.intro-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem}
+.intro-actions button{min-height:44px}
+.intro-actions button.quiet{color:var(--spruce);background:transparent;border:1px solid var(--surface-rule)}
+.case-update .music-toggle{
+  display:inline-flex;align-items:center;gap:.3rem;justify-content:center;
+  order:3;margin-inline-start:auto;min-height:32px;padding:.29rem .52rem;
+  border:1px solid var(--surface-rule);border-radius:7px;
+  color:var(--ivory);background:transparent;white-space:nowrap;
+}
+.case-update .music-toggle svg{width:1rem;height:1rem;flex:none}
+.case-update .music-toggle[aria-pressed="true"],.case-update .music-toggle:hover:not(:disabled){
+  background:var(--burgundy);color:var(--ivory);border-color:var(--gilt);
+}
+.case-update .music-toggle:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+@media (max-width:760px){.case-update .music-toggle{min-height:44px}.intro-actions{gap:.4rem}}
+@media (max-width:420px){
+  .intro-dialog .intro-text{font-size:clamp(1rem,4.35vw,1.12rem);line-height:1.35;margin-bottom:.75rem}
+  .intro-actions button{font-size:.74rem;letter-spacing:.015em;padding-inline:.57rem}
+}
+@media (max-height:500px){
+  .intro-dialog .intro-text{font-size:1rem;line-height:1.28;margin-bottom:.55rem}
+  .intro-dialog .intro-text p{margin-block:0 .45rem}
+}
+

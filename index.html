@@ -10,7 +10,7 @@
   <title>Fontano paslaptis · Byla Nr. 017</title>
   <link rel="icon" href="seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor-leaflet.css">
-  <link rel="stylesheet" href="style.css?v=20261208-noon">
+  <link rel="stylesheet" href="style.css?v=20261208-music">
   <script defer src="vendor-leaflet.js"></script>
   <script>
     if (location.origin === 'https://sultryblue.github.io' && location.pathname === '/fontanas/' && !location.search) {
@@ -22,7 +22,7 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261208-noon2"></script>
+  <script defer src="app.js?v=20261208-music"></script>
 </head>
 <body>
   <a class="skip" href="#main">Pereiti prie turinio</a>
@@ -47,7 +47,10 @@
       <p class="eyebrow">GIS tyrėjų dienoraštis · Byla Nr. 017</p>
       <h2 id="intro-title">Užantspauduota byla</h2>
       <div id="intro" class="intro-text"></div>
-      <form method="dialog"><button class="primary" value="start" autofocus id="start-case">Pradėti tyrimą</button></form>
+      <form method="dialog" class="intro-actions">
+        <button class="primary" value="music" id="start-case">Pradėti su muzika</button>
+        <button class="quiet" value="silent" id="start-silent" autofocus>Be muzikos</button>
+      </form>
     </div>
   </dialog>
   <dialog id="evidence" class="evidence-dialog" aria-labelledby="evidence-title">
@@ -94,6 +97,12 @@
         <span id="release-label" role="status"></span>
         <time id="release-countdown" role="timer" aria-live="off"></time>
       </div>
+      <audio id="case-music" src="ui/case-theme.mp3" preload="none" loop></audio>
+      <button type="button" class="quiet music-toggle" id="music-toggle" aria-pressed="false" title="Įjungti foninę muziką">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l10-2v11M9 17c0 1.1-1.1 2-2.5 2S4 18.1 4 17s1.1-2 2.5-2S9 15.9 9 17zm10-2c0 1.1-1.1 2-2.5 2S14 16.1 14 15s1.1-2 2.5-2 2.5.9 2.5 2z"/></svg>
+        <span>Muzika</span>
+      </button>
+      <span class="sr-only" id="music-status" role="status"></span>
       <div class="entries-quick" id="entries-quick" hidden aria-label="Tyrimo įrašų navigacija">
         <button type="button" class="quiet" id="entry-prev">Ankstesnis įrašas</button>
         <button type="button" class="quiet" id="entry-next">Kitas įrašas</button>
