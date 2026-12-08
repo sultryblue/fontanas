@@ -642,3 +642,6 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 @media (forced-colors:active){
   #evidence,#evidence.clue-found{scrollbar-color:auto}
 }
+
+/* A little breathing room below the case tabs, without shifting either column relative to the other. */
+.case-navigation + .main{margin-block-start:.45rem}
