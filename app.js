@@ -113,7 +113,6 @@
     const target = index < 0 ? null : release.days[index + delta];
     if (target) {
       changeDay(target.id, true);
-      $('day-title').closest('.day-file').scrollTop = 0;
     }
   }
   $('entry-prev').addEventListener('click', () => stepDay(-1));
@@ -232,8 +231,10 @@
 
   function changeDay(id, moveFocus = false) {
     if (!dayMap().has(id)) return;
+    const changed = currentId !== id;
     currentId = id;
     renderDay();
+    if (changed) $('day-title').closest('.day-file').scrollTop = 0;
     if (moveFocus) $('day-title').focus({preventScroll: true});
   }
 
