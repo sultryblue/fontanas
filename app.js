@@ -725,16 +725,30 @@
   }
   function playSoundtrack() {
     $('music-status').textContent = '';
-    // This must run synchronously inside a click, including on iOS Safari.
+    // Call directly from the gesture where possible; reload playback may be blocked.
     void soundtrack.play().catch(error => {
       if (error?.name !== 'AbortError') $('music-status').textContent = 'Muzika nepasileido. Pabandyk paspausti garsiakalbio piktogramą.';
       reflectMusic();
     });
   }
+  function rememberPlayback(wasPlaying) {
+    try {
+      if (storageKey) sessionStorage.setItem(storageKey + ':music-playing', wasPlaying ? '1' : '0');
+    } catch {}
+  }
+  function resumeMusicAfterReload() {
+    if (musicMuted || introDialog.open) return;
+    if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
+    let wasPlaying = false;
+    try { wasPlaying = sessionStorage.getItem(storageKey + ':music-playing') === '1'; } catch {}
+    if (wasPlaying && soundtrack.paused) playSoundtrack();
+  }
+  soundtrack.addEventListener('playing', () => rememberPlayback(true));
   soundtrack.addEventListener('play', reflectMusic);
   soundtrack.addEventListener('pause', reflectMusic);
   soundtrack.addEventListener('error', reflectMusic);
   function pauseSoundtrack() {
+    rememberPlayback(false);
     soundtrack.pause();
     reflectMusic();
   }
@@ -830,6 +844,7 @@
       let seen = false;
       try { seen = sessionStorage.getItem(storageKey + ':intro-seen') === '1'; } catch {}
       if (!seen && currentView() === 'tyrimas') openIntro();
+      resumeMusicAfterReload();
     }
   }
 
