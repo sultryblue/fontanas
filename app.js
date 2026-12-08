@@ -128,11 +128,18 @@
     if (!next.hidden) next.textContent = release.days[index].date === release.days[index+1].date ? 'Kitas šios dienos įrašas' : 'Kitas įrašas';
     $('entries-quick').hidden = !quick;
     const hasClock = Number.isFinite(target);
+    const waitingForFinale = release?.mode === 'live' && newest()?.id === 'd08';
     $('case-update').hidden = !quick;
-    $('release-clock').hidden = !hasClock;
-    if (!hasClock) return;
-    const now = Date.now(), seconds = Math.max(0, Math.ceil((target - now) / 1000));
+    $('release-clock').hidden = !hasClock && !waitingForFinale;
+    if (!hasClock && !waitingForFinale) return;
     const clock = $('release-countdown'), label = $('release-label');
+    if (!hasClock) {
+      const waiting = 'Byla tiriama. Laukiame finalo.';
+      if (label.textContent !== waiting) label.textContent = waiting;
+      clock.hidden = true;
+      return;
+    }
+    const now = Date.now(), seconds = Math.max(0, Math.ceil((target - now) / 1000));
     const copy = seconds ? 'Byla tiriama. Iki naujo įrašo' : 'Naujas įrašas ruošiamas parodyti…';
     if (label.textContent !== copy) label.textContent = copy;
     clock.hidden = seconds === 0;

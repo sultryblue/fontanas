@@ -600,3 +600,16 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
   .hero-copy{width:min(87%,27rem);padding-block:.25rem .25rem}
   .cover-art{width:min(100%,clamp(14.75rem,40vh,20.5rem))}
 }
+
+/* The evidence dialog remains scrollable without a bright native gutter. */
+#evidence{scrollbar-width:thin;scrollbar-color:var(--surface-rule) transparent}
+#evidence.clue-found{scrollbar-color:var(--gilt) transparent}
+@supports not (scrollbar-color: red transparent){
+  #evidence::-webkit-scrollbar{width:7px}
+  #evidence::-webkit-scrollbar-track{background:transparent}
+  #evidence::-webkit-scrollbar-thumb{background:var(--surface-rule);border-radius:8px}
+  #evidence.clue-found::-webkit-scrollbar-thumb{background:var(--gilt)}
+}
+@media (forced-colors:active){
+  #evidence,#evidence.clue-found{scrollbar-color:auto}
+}
