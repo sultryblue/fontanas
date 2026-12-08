@@ -10,7 +10,7 @@
   <title>Fontano paslaptis · Byla Nr. 017</title>
   <link rel="icon" href="seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet.css?v=20261208-restored">
-  <link rel="stylesheet" href="style.css?v=20261208-suspect-topline">
+  <link rel="stylesheet" href="style.css?v=20261208-embedded-vote">
   <script defer src="vendor/leaflet.js?v=20261208-restored"></script>
   <script>
     if (location.origin === 'https://sultryblue.github.io' && location.pathname === '/fontanas/' && !location.search) {
@@ -22,7 +22,7 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261208-music-resume"></script>
+  <script defer src="app.js?v=20261208-embedded-vote"></script>
 </head>
 <body>
   <a class="skip" href="#main">Pereiti prie turinio</a>
@@ -87,6 +87,18 @@
       <div id="vote-actions" class="evidence-actions vote-actions"></div>
       <p id="vote-status" class="vote-status" role="status"></p>
     </article>
+  </dialog>
+  <dialog id="vote-form-dialog" class="evidence-dialog vote-form-dialog" aria-labelledby="vote-form-title">
+    <header class="card-head vote-form-head">
+      <h2 id="vote-form-title" tabindex="-1">Balsavimas</h2>
+      <form method="dialog"><button class="ballot-link vote-return" value="back">Grįžti į detektyvą</button></form>
+    </header>
+    <div class="vote-form-main">
+      <iframe id="vote-frame" title="Detektyvo atsakymo forma" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <details class="vote-fallback"><summary>Forma neatsidaro?</summary>
+      <a id="vote-form-fallback" target="_blank" rel="noopener noreferrer">Atverti formą atskirai</a>
+    </details>
   </dialog>
   <div class="case-navigation">
     <nav class="navigation" aria-label="Pagrindinės skiltys">

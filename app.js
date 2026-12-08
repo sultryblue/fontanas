@@ -474,6 +474,33 @@
     } catch { return null; }
   }
 
+  const voteFormDialog = $('vote-form-dialog');
+  const voteFrame = $('vote-frame');
+
+  function googleEmbedURL(href) {
+    const url = new URL(href);
+    if (url.hostname !== 'docs.google.com' || !/^\/forms\/d\/e\/[a-zA-Z0-9_-]+\/viewform$/.test(url.pathname)) return null;
+    url.searchParams.delete('usp');
+    url.searchParams.set('embedded', 'true');
+    return url.href;
+  }
+
+  function showVoteForm(href, embedded, suspect) {
+    const formTitle = suspect ? 'Balsavimas' : 'Tavo versija';
+    $('vote-form-title').textContent = formTitle;
+    $('vote-form-fallback').href = href;
+    voteFormDialog.querySelector('details').open = false;
+    voteFrame.title = formTitle;
+    voteFrame.src = embedded;
+    voteFormDialog.showModal();
+    $('vote-form-title').focus({preventScroll: true});
+  }
+
+  voteFormDialog.addEventListener('close', () => {
+    voteFrame.removeAttribute('src');
+    if (suspectDialog.open) suspectDialog.close();
+  });
+
   function openSuspect(origin, label, suspect, discovered) {
     suspectOrigin = origin;
     $('suspect-dialog-label').textContent = label;
@@ -514,9 +541,18 @@
         : 'Atverk formą ir įrašyk savo versiją.'));
       const link = elem('a', suspect ? 'Balsuoti už ' + suspect.initials : 'Įrašyti savo versiją', 'ballot-link');
       link.href = ballot;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      actions.append(link);
+      const embedded = googleEmbedURL(ballot);
+      if (embedded) {
+        const button = elem('button', link.textContent, 'ballot-link');
+        button.type = 'button';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.addEventListener('click', () => showVoteForm(ballot, embedded, suspect));
+        actions.append(button);
+      } else {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        actions.append(link);
+      }
     } else if (release.mode === 'demo') {
       const key = storageKey + ':demo-vote';
       let saved;

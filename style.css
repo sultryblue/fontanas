@@ -666,3 +666,21 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
   background:var(--ivory);box-shadow:0 6px 16px #16332435}
 .fiction-toggle[open] + .fiction-note{display:block}
 @media (hover:hover) and (pointer:fine){.fiction-help:hover .fiction-note{display:block}}
+
+/* Keep the Google responder form in the case file, with an always visible way back. */
+.vote-form-dialog{
+  width:min(calc(100% - 1.25rem),44rem);
+  height:min(calc(100% - 1.5rem),48rem);
+  height:min(calc(100dvh - 1.5rem),48rem);
+  overflow:hidden;
+}
+.vote-form-dialog[open]{display:flex;flex-direction:column}
+.vote-form-dialog .vote-form-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.vote-form-dialog .vote-form-head h2{font-size:clamp(1rem,3.8vw,1.55rem);margin:0}
+.vote-form-head form{margin:0;flex:none}
+.vote-form-head .vote-return{border:1px solid var(--gilt);white-space:nowrap;font-size:.88rem;padding:.38rem .6rem}
+.vote-form-main{flex:1;min-height:0;background:#fff}
+#vote-frame{display:block;width:100%;height:100%;border:0}
+.vote-fallback{padding:.35rem .85rem .5rem;font:500 .875rem/1.35 var(--case-label)}
+.vote-fallback summary{cursor:pointer}
+.vote-fallback a{display:inline-block;margin:.3rem 0 0 .75rem;text-decoration:underline}
