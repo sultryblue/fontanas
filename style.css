@@ -645,3 +645,9 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 
 /* A little breathing room below the case tabs, without shifting either column relative to the other. */
 .case-navigation + .main{margin-block-start:.45rem}
+
+/* Keep the bookplate lettering clear of both emblems at every viewport height. */
+.masthead .hero-copy{padding-block:.95rem 1rem}
+@media (max-width:760px){
+  .masthead .hero-copy{padding-block:.85rem .9rem}
+}
