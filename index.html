@@ -9,9 +9,9 @@
   <meta name="description" content="Byla Nr. 017. Šventinis GIS tyrėjų dienoraštis.">
   <title>Fontano paslaptis · Byla Nr. 017</title>
   <link rel="icon" href="seal.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="vendor-leaflet.css">
-  <link rel="stylesheet" href="style.css?v=20261208-music">
-  <script defer src="vendor-leaflet.js"></script>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css?v=20261208-nocturne">
+  <script defer src="vendor/leaflet.js"></script>
   <script>
     if (location.origin === 'https://sultryblue.github.io' && location.pathname === '/fontanas/' && !location.search) {
       window.goatcounter = {path: '/fontanas/', referrer: '', title: 'Fontano paslaptis'};
@@ -22,15 +22,24 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261208-music"></script>
+  <script defer src="app.js?v=20261208-nocturne"></script>
 </head>
 <body>
   <a class="skip" href="#main">Pereiti prie turinio</a>
   <header class="masthead">
     <div class="shell masthead-inner">
+      <audio id="case-music" src="ui/comfortable-mystery-4.mp3" preload="none" loop></audio>
+      <button type="button" class="music-toggle" id="music-toggle" aria-label="Foninė muzika" aria-pressed="false" title="Įjungti foninę muziką">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 10v4h4l4 4V6l-4 4H4z"/>
+          <path class="music-on" d="M15 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/>
+          <path class="music-off" d="m16 10 4 4m0-4-4 4"/>
+        </svg>
+      </button>
+      <span class="sr-only" id="music-status" role="status"></span>
       <div class="hero-copy">
         <p class="case-edition">Byla Nr. 017</p>
-        <h1 id="site-title"><span class="sr-only">Fontano paslaptis</span><img src="ui-cover-fontano.svg" alt="" width="439" height="160" class="cover-art"></h1>
+        <h1 id="site-title"><span class="sr-only">Fontano paslaptis</span><img src="ui/cover-fontano.svg" alt="" width="439" height="160" class="cover-art"></h1>
         <div class="title-flourish" aria-hidden="true">
           <svg width="43" height="16" viewBox="0 0 43 16" fill="none" stroke="currentColor">
             <path class="holiday-diamond" d="M21.5 1l2.5 4.7 5.3 2.3-5.3 2.3-2.5 4.7-2.5-4.7L13.7 8 19 5.7Z"/>
@@ -47,10 +56,7 @@
       <p class="eyebrow">GIS tyrėjų dienoraštis · Byla Nr. 017</p>
       <h2 id="intro-title">Užantspauduota byla</h2>
       <div id="intro" class="intro-text"></div>
-      <form method="dialog" class="intro-actions">
-        <button class="primary" value="music" id="start-case">Pradėti su muzika</button>
-        <button class="quiet" value="silent" id="start-silent" autofocus>Be muzikos</button>
-      </form>
+      <form method="dialog"><button class="primary" value="start" autofocus id="start-case">Pradėti tyrimą</button></form>
     </div>
   </dialog>
   <dialog id="evidence" class="evidence-dialog" aria-labelledby="evidence-title">
@@ -97,12 +103,6 @@
         <span id="release-label" role="status"></span>
         <time id="release-countdown" role="timer" aria-live="off"></time>
       </div>
-      <audio id="case-music" src="ui/case-theme.mp3" preload="none" loop></audio>
-      <button type="button" class="quiet music-toggle" id="music-toggle" aria-pressed="false" title="Įjungti foninę muziką">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l10-2v11M9 17c0 1.1-1.1 2-2.5 2S4 18.1 4 17s1.1-2 2.5-2S9 15.9 9 17zm10-2c0 1.1-1.1 2-2.5 2S14 16.1 14 15s1.1-2 2.5-2 2.5.9 2.5 2z"/></svg>
-        <span>Muzika</span>
-      </button>
-      <span class="sr-only" id="music-status" role="status"></span>
       <div class="entries-quick" id="entries-quick" hidden aria-label="Tyrimo įrašų navigacija">
         <button type="button" class="quiet" id="entry-prev">Ankstesnis įrašas</button>
         <button type="button" class="quiet" id="entry-next">Kitas įrašas</button>
@@ -127,6 +127,7 @@
         <section id="itariamieji" class="view frame dossier-panel" aria-labelledby="suspects-title" hidden>
           <div class="file-content">
             <h2 id="suspects-title" class="sr-only" tabindex="-1">Įtariamieji</h2>
+            <p class="fiction-note">Įtariamieji ir jų nuotraukos išgalvoti.</p>
             <div id="suspect-list" class="dossiers"></div>
           </div>
         </section>
@@ -171,6 +172,7 @@
   <footer class="footer">
     <div class="shell footer-inner">
       <span>Byla Nr. 017 · GIS tyrėjų dienoraštis</span>
+      <span>Muzika: <a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100535" target="_blank" rel="noopener">„Comfortable Mystery 4“, Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a> · pritaikytas garsumas ir formatas</span>
       <span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap dalyviai</a></span>
     </div>
   </footer>

@@ -287,8 +287,8 @@ button.primary,button.quiet,.theory textarea,.dossier-photo,.evidence-body img,.
 @media(max-width:760px){.map-tools{width:calc(100% - 1.36rem)}.map-tools .search input,.map-tools #search-submit{min-height:42px}}
 @media(max-width:420px){#site-title{font-size:clamp(1.6rem,8.45cqi,2.2rem)}.title-flourish{width:41%}}
 
-@font-face{font-family:"Cinzel";font-style:normal;font-weight:650;font-display:swap;src:url(ui-case-cinzel.woff) format("woff")}
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(ui-text-cormorant.woff) format("woff")}
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:650;font-display:swap;src:url(ui/case-cinzel.woff) format("woff")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(ui/text-cormorant.woff) format("woff")}
 /* One editorial system: book serif for content, humanist sans for labels. */
 :root{--book:"Cormorant Garamond",Georgia,serif;--cover:var(--book);--case-label:"Cinzel",Georgia,serif;--display:var(--book);--sans:var(--case-label);--serif:var(--book);--type-case:var(--book);--type-reading:var(--book)}
 body{font-family:var(--case-label)}
@@ -505,6 +505,9 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 }
 .suspect-vote-track{display:block;width:100%;height:.3rem;background:#e4d7ba;border-radius:20px;overflow:hidden}
 .suspect-vote-bar{display:block;height:100%;background:var(--burgundy);border-radius:20px}
+
+.fiction-note{font:500 1rem/1.35 var(--book,serif);margin:0 0 .65rem;color:var(--ink,#20372e)}
+#suspect-dialog-body .suspect-dialog-photo{display:block;width:min(100%,26rem);height:clamp(9rem,33vw,13.25rem);max-height:13.25rem;object-fit:cover;object-position:center 42%;margin:0 auto .8rem}
 .intro-team{display:block;width:min(100%,clamp(12rem,24vw,15rem));height:auto;max-height:24vh;max-height:24svh;object-fit:contain;margin:0 auto .55rem}
 @media (max-width:620px){
   .intro-team{width:min(100%,clamp(7.5rem,42vw,10.5rem));max-height:19vh;max-height:19svh;margin-bottom:.3rem}
@@ -540,25 +543,19 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
   #map-title{font-size:clamp(1.02rem,2vw,1.37rem)}
 }
 
-/* Background music is opt-in and remains controllable in every view. */
-.intro-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem}
-.intro-actions button{min-height:44px}
-.intro-actions button.quiet{color:var(--spruce);background:transparent;border:1px solid var(--surface-rule)}
-.case-update .music-toggle{
-  display:inline-flex;align-items:center;gap:.3rem;justify-content:center;
-  order:3;margin-inline-start:auto;min-height:32px;padding:.29rem .52rem;
-  border:1px solid var(--surface-rule);border-radius:7px;
-  color:var(--ivory);background:transparent;white-space:nowrap;
+/* Small audio control; a larger hit area stays invisible. */
+.masthead-inner{position:relative}
+.masthead .music-toggle{
+  position:absolute;z-index:1;inset:.2rem 0 auto auto;
+  display:grid;place-items:center;width:44px;height:44px;
+  padding:0;border:0;border-radius:50%;background:transparent;color:var(--gilt);
 }
-.case-update .music-toggle svg{width:1rem;height:1rem;flex:none}
-.case-update .music-toggle[aria-pressed="true"],.case-update .music-toggle:hover:not(:disabled){
-  background:var(--burgundy);color:var(--ivory);border-color:var(--gilt);
-}
-.case-update .music-toggle:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
-@media (max-width:760px){.case-update .music-toggle{min-height:44px}.intro-actions{gap:.4rem}}
+.masthead .music-toggle svg{width:20px;height:20px}
+.music-toggle[aria-pressed="true"] .music-off,.music-toggle[aria-pressed="false"] .music-on{display:none}
+.masthead .music-toggle:hover{background:#ffffff0b}
+.masthead .music-toggle:focus-visible{outline:2px solid var(--gilt);outline-offset:-4px}
 @media (max-width:420px){
   .intro-dialog .intro-text{font-size:clamp(1rem,4.35vw,1.12rem);line-height:1.35;margin-bottom:.75rem}
-  .intro-actions button{font-size:.74rem;letter-spacing:.015em;padding-inline:.57rem}
 }
 @media (max-height:500px){
   .intro-dialog .intro-text{font-size:1rem;line-height:1.28;margin-bottom:.55rem}

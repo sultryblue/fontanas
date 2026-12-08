@@ -486,11 +486,13 @@
       }
       const dl = elem('dl', undefined, 'suspect-facts');
       field(dl, 'Padalinys', suspect.department);
+      field(dl, 'Pareigos', suspect.role);
+      field(dl, 'Amžius', Number.isInteger(suspect.age) ? suspect.age + ' m.' : '');
       field(dl, 'Būsena', discovered.status || suspect.status || 'Tikrinama');
       field(dl, 'Ką veikia', suspect.bio);
       field(dl, 'Įpročiai', suspect.habit);
       field(dl, 'Kodėl tikriname', suspect.suspicion);
-      field(dl, 'Alibi', discovered.alibi || suspect.alibi);
+      field(dl, 'Alibi ir aplinkybės', discovered.alibi || suspect.alibi);
       field(dl, 'Tyrėjų užrašai', discovered.updates.join('\n\n'));
       body.append(dl);
     }
@@ -709,6 +711,8 @@
   }
   const soundtrack = $('case-music');
   const musicToggle = $('music-toggle');
+  let musicMuted = false;
+  try { musicMuted = localStorage.getItem(storageKey + ':music-muted') === '1'; } catch {}
   function reflectMusic() {
     musicToggle.setAttribute('aria-pressed', String(!soundtrack.paused));
     musicToggle.title = soundtrack.paused ? 'Įjungti foninę muziką' : 'Išjungti foninę muziką';
@@ -717,7 +721,7 @@
     $('music-status').textContent = '';
     // This must run synchronously inside a click, including on iOS Safari.
     void soundtrack.play().catch(error => {
-      if (error?.name !== 'AbortError') $('music-status').textContent = 'Muzika nepasileido. Pabandyk paspausti „Muzika“.';
+      if (error?.name !== 'AbortError') $('music-status').textContent = 'Muzika nepasileido. Pabandyk paspausti garsiakalbio piktogramą.';
       reflectMusic();
     });
   }
@@ -728,13 +732,23 @@
     soundtrack.pause();
     reflectMusic();
   }
-  musicToggle.addEventListener('click', () => soundtrack.paused ? playSoundtrack() : pauseSoundtrack());
-  $('start-case').addEventListener('click', playSoundtrack);
-  $('start-silent').addEventListener('click', pauseSoundtrack);
+  musicToggle.addEventListener('click', () => {
+    musicMuted = !soundtrack.paused;
+    try { localStorage.setItem(storageKey + ':music-muted', musicMuted ? '1' : '0'); } catch {}
+    if (musicMuted) pauseSoundtrack();
+    else playSoundtrack();
+  });
+  function startCaseMusic() {
+    if (!musicMuted && soundtrack.paused) playSoundtrack();
+  }
+  $('start-case').addEventListener('click', startCaseMusic);
   evidenceDialog.addEventListener('play', event => {
     if (event.target instanceof HTMLVideoElement) pauseSoundtrack();
   }, true);
-  $('close-intro').addEventListener('click', () => introDialog.close());
+  $('close-intro').addEventListener('click', () => {
+    startCaseMusic();
+    introDialog.close();
+  });
   introDialog.addEventListener('close', () => {
     try { sessionStorage.setItem(storageKey + ':intro-seen', '1'); } catch {}
     const target = $('nav-' + currentView());
