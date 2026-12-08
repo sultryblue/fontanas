@@ -613,3 +613,32 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 @media (forced-colors:active){
   #evidence,#evidence.clue-found{scrollbar-color:auto}
 }
+
+/* Reserve room below the frame: the ornament straddles the frame border. */
+@media (min-width:761px){
+  .masthead-inner{padding-bottom:.8rem}
+  .footer{padding-block:.5rem}
+  .footer .footer-inner{
+    font:400 .65625rem/1.45 system-ui,sans-serif;
+    letter-spacing:.01em;row-gap:.22rem
+  }
+  #evidence.clue-found{scrollbar-color:var(--surface-rule) transparent}
+}
+@media (min-width:761px) and (forced-colors:none){
+  @supports selector(::-webkit-scrollbar){
+    #evidence,#evidence.clue-found{scrollbar-width:auto;scrollbar-color:auto}
+    #evidence::-webkit-scrollbar{width:9px}
+    #evidence::-webkit-scrollbar-track,#evidence::-webkit-scrollbar-corner{background:transparent}
+    #evidence::-webkit-scrollbar-button{display:none}
+    #evidence::-webkit-scrollbar-thumb{
+      background:var(--surface-rule);
+      background-clip:padding-box;
+      border:2px solid transparent;
+      border-radius:999px;
+    }
+    #evidence::-webkit-scrollbar-thumb:hover{background-color:var(--gilt)}
+  }
+}
+@media (forced-colors:active){
+  #evidence,#evidence.clue-found{scrollbar-color:auto}
+}
