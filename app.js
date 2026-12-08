@@ -467,9 +467,9 @@
     });
   }
 
-  function ballotLink() {
+  function ballotLink(href) {
     try {
-      const url = new URL(release.ballotUrl);
+      const url = new URL(href);
       return url.protocol === 'https:' && ['forms.office.com','forms.cloud.microsoft','forms.microsoft.com','forms.gle','docs.google.com'].includes(url.hostname) ? url.href : null;
     } catch { return null; }
   }
@@ -503,7 +503,7 @@
       field(dl, 'Tyrėjų užrašai', discovered.updates.join('\n\n'));
       body.append(dl);
     }
-    const ballot = ballotLink();
+    const ballot = ballotLink(suspect ? release.ballotUrl : release.suggestionUrl);
     if (sharedEndpoint('ballot')) {
       if(sharedBallot?.phase==='closed')body.append(elem('p','Balsavimas baigtas.','vote-note'));
       else if(sharedBallot?.phase==='waiting')body.append(elem('p','Balsavimas dar neprasidėjo.','vote-note'));
@@ -511,8 +511,8 @@
     } else if (ballot) {
       body.append(elem('p', suspect
         ? 'Balsavimo formoje pasirink „' + suspect.initials + '“.'
-        : 'Balsavimo formoje pasirink atsakymo variantą kitam įtariamajam ir aprašyk savo versiją. Nenurodyk tikrų kolegų vardų ar kitų asmens duomenų.'));
-      const link = elem('a', suspect ? 'Balsuoti už ' + suspect.initials : 'Pateikti savo įtariamąjį', 'ballot-link');
+        : 'Atverk formą ir įrašyk savo versiją.'));
+      const link = elem('a', suspect ? 'Balsuoti už ' + suspect.initials : 'Įrašyti savo versiją', 'ballot-link');
       link.href = ballot;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
