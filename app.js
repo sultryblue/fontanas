@@ -712,7 +712,6 @@
   const soundtrack = $('case-music');
   const musicToggle = $('music-toggle');
   let musicMuted = false;
-  try { musicMuted = localStorage.getItem(storageKey + ':music-muted') === '1'; } catch {}
   function reflectMusic() {
     musicToggle.setAttribute('aria-pressed', String(!soundtrack.paused));
     musicToggle.title = soundtrack.paused ? 'Įjungti foninę muziką' : 'Išjungti foninę muziką';
@@ -784,6 +783,7 @@
     release = {...data, days: [...data.days].sort((a,b) => a.number - b.number)};
     if (first) {
       storageKey = 'fontano-017:' + release.mode + ':' + location.pathname;
+      try { musicMuted = localStorage.getItem(storageKey + ':music-muted') === '1'; } catch {}
       loadFound();
       if (release.title && $('site-title').textContent.trim() !== release.title) $('site-title').textContent = release.title;
       document.title = $('site-title').textContent + ' · Byla Nr. 017';
