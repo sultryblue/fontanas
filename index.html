@@ -10,7 +10,7 @@
   <title>Fontano paslaptis · Byla Nr. 017</title>
   <link rel="icon" href="seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet.css?v=20261208-restored">
-  <link rel="stylesheet" href="style.css?v=20261208-cover-bass">
+  <link rel="stylesheet" href="style.css?v=20261208-sticky">
   <script defer src="vendor/leaflet.js?v=20261208-restored"></script>
   <script>
     if (location.origin === 'https://sultryblue.github.io' && location.pathname === '/fontanas/' && !location.search) {
@@ -22,7 +22,7 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261208-mute"></script>
+  <script defer src="app.js?v=20261208-sticky"></script>
 </head>
 <body>
   <a class="skip" href="#main">Pereiti prie turinio</a>
@@ -88,21 +88,23 @@
       <p id="vote-status" class="vote-status" role="status"></p>
     </article>
   </dialog>
-  <nav class="navigation" aria-label="Pagrindinės skiltys">
-    <div class="shell nav-inner">
-      <a href="#tyrimas" id="nav-tyrimas" aria-current="page">Tyrimas</a>
-      <a href="#itariamieji" id="nav-itariamieji">Įtariamieji</a>
-      <a href="#archyvas" id="nav-archyvas">Archyvas</a>
-    </div>
-  </nav>
-
-  <main class="shell main" id="main">
-    <p id="load-status" class="notice" role="status">Atverčiame bylą…</p>
-    <div class="case-update" id="case-update" hidden>
+  <div class="case-navigation">
+    <nav class="navigation" aria-label="Pagrindinės skiltys">
+      <div class="shell nav-inner">
+        <a href="#tyrimas" id="nav-tyrimas" aria-current="page">Tyrimas</a>
+        <a href="#itariamieji" id="nav-itariamieji">Įtariamieji</a>
+        <a href="#archyvas" id="nav-archyvas">Archyvas</a>
+      </div>
+    </nav>
       <div class="release-clock" id="release-clock" hidden>
         <span id="release-label" role="status"></span>
         <time id="release-countdown" role="timer" aria-live="off"></time>
       </div>
+  </div>
+
+  <main class="shell main" id="main">
+    <p id="load-status" class="notice" role="status">Atverčiame bylą…</p>
+    <div class="case-update" id="case-update" hidden>
       <div class="entries-quick" id="entries-quick" hidden aria-label="Tyrimo įrašų navigacija">
         <button type="button" class="quiet" id="entry-prev">Ankstesnis įrašas</button>
         <button type="button" class="quiet" id="entry-next">Kitas įrašas</button>

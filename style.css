@@ -562,3 +562,26 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
   .intro-dialog .intro-text p{margin-block:0 .45rem}
 }
 
+
+
+/* Publication countdown stays with the navigation, independently of the active view. */
+.case-navigation{position:relative;background:var(--surface-spruce);z-index:500}
+.case-navigation .release-clock{
+  justify-content:center;padding:.3rem .65rem .42rem;color:var(--ivory);
+  font:650 .83rem/1.26 var(--case-label);min-width:0;
+}
+.case-navigation .release-clock time[hidden]{display:none}
+@media(min-width:761px){
+  .case-navigation{position:sticky;top:0;box-shadow:0 2px 6px #0002}
+}
+@media(min-width:1060px){
+  .case-navigation .release-clock{
+    position:absolute;right:max(.7rem,calc((100% - 85rem) / 2));top:50%;
+    transform:translateY(-50%);flex-wrap:nowrap;padding:.12rem 0;
+  }
+  .case-navigation .release-clock #release-label{max-width:9rem;text-align:right}
+  .case-navigation .release-clock time{min-width:6.25rem}
+}
+@media(min-width:1060px){
+  .case-navigation .nav-inner{width:min(36rem,calc(100% - 36rem))}
+}

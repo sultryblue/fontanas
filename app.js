@@ -127,8 +127,8 @@
     next.hidden = !quick || index === release.days.length - 1;
     if (!next.hidden) next.textContent = release.days[index].date === release.days[index+1].date ? 'Kitas šios dienos įrašas' : 'Kitas įrašas';
     $('entries-quick').hidden = !quick;
-    const hasClock = isCase && Number.isFinite(target);
-    $('case-update').hidden = !release;
+    const hasClock = Number.isFinite(target);
+    $('case-update').hidden = !quick;
     $('release-clock').hidden = !hasClock;
     if (!hasClock) return;
     const now = Date.now(), seconds = Math.max(0, Math.ceil((target - now) / 1000));
