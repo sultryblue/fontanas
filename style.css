@@ -686,21 +686,24 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 .vote-fallback a{display:inline-block;margin:.3rem 0 0 .75rem;text-decoration:underline}
 
 
-/* Optional second clue. Expands within the file without covering the map or the story. */
+/* Optional second clue: float beside its button without changing the file layout. */
 .clue:has(.clue-address-toggle:not([hidden])){
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.22rem .45rem
 }
 .clue:has(.clue-address-toggle:not([hidden])) > h3{margin:0}
-.clue-address-toggle{grid-column:2;grid-row:1;align-self:start}
-.clue-main,.clue-address-note{grid-column:1/-1}
+.clue-address-toggle{
+  grid-column:2;grid-row:1;align-self:start;display:grid;place-items:center;
+  width:32px;height:32px;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--burgundy);
+  font:700 1.18rem/1 var(--book);
+  background:radial-gradient(circle,transparent 11px,var(--surface-rule) 11.5px 12.5px,transparent 13px)
+}
+.clue-address-toggle:focus-visible{outline:2px solid var(--burgundy);outline-offset:-3px}
+.clue-main{grid-column:1/-1;grid-row:2}
 .clue-address-note{
-  display:none;grid-row:3;padding:.45rem .65rem;margin-top:.18rem;border:1px solid var(--surface-rule);
-  border-radius:8px;background:var(--ivory);color:var(--ink,#20372e)
+  position:fixed;z-index:35;inset:auto;width:min(17rem,calc(100vw - 1rem));box-sizing:border-box;
+  padding:.55rem .7rem;border:1px solid var(--surface-rule);border-radius:8px;
+  background:var(--ivory);color:var(--ink,#20372e);box-shadow:0 6px 16px #16332435;
+  font:500 clamp(1rem,1.5vw,1.13rem)/1.28 var(--book);overflow-wrap:anywhere
 }
-.clue-main{grid-row:2}
-.clue-address-note p{font-size:clamp(1rem,1.5vw,1.13rem);line-height:1.28;margin:0}
+.clue-address-note p{margin:0}
 .clue-address-note p+p{margin-top:.14rem}
-.clue-address-toggle:not([hidden])[open] ~ .clue-address-note{display:block}
-@media (hover:hover) and (pointer:fine){
-  .clue-address-toggle:not([hidden]):hover ~ .clue-address-note{display:block}
-}

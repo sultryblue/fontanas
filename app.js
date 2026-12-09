@@ -82,6 +82,7 @@
   }
 
   function view(name = currentView(), focus = false) {
+    if (name !== 'tyrimas') closeClueAddress();
     for (const id of views) {
       $(id).hidden = id !== name;
       $('nav-' + id).toggleAttribute('data-selected', id === name);
@@ -155,6 +156,65 @@
     }
   }
 
+  const addressToggle = $('clue-address-toggle');
+  const addressNote = $('clue-address-note');
+  let addressPinned = false, addressHideTimer;
+  function closeClueAddress() {
+    clearTimeout(addressHideTimer);
+    addressPinned = false;
+    addressNote.hidden = true;
+    addressToggle.setAttribute('aria-expanded', 'false');
+  }
+  function positionClueAddress() {
+    if (addressNote.hidden) return;
+    if (addressToggle.hidden || currentView() !== 'tyrimas') { closeClueAddress(); return; }
+    const a = addressToggle.getBoundingClientRect();
+    const card = addressToggle.closest('.day-file').getBoundingClientRect();
+    const limitW = document.documentElement.clientWidth;
+    const limitH = document.documentElement.clientHeight;
+    if (a.bottom <= Math.max(0, card.top) || a.top >= Math.min(limitH, card.bottom)) {
+      closeClueAddress();
+      return;
+    }
+    const gap = 6, pad = 8, w = addressNote.offsetWidth, h = addressNote.offsetHeight;
+    const below = a.bottom + gap, above = a.top - gap - h;
+    const place = below + h <= limitH - pad || above < pad ? below : above;
+    addressNote.style.left = Math.max(pad, Math.min(a.right - w, limitW - w - pad)) + 'px';
+    addressNote.style.top = Math.max(pad, Math.min(place, limitH - h - pad)) + 'px';
+  }
+  function openClueAddress() {
+    clearTimeout(addressHideTimer);
+    if (addressToggle.hidden) return;
+    addressNote.hidden = false;
+    addressToggle.setAttribute('aria-expanded', 'true');
+    positionClueAddress();
+  }
+  function afterAddressHover(event) {
+    if (event.pointerType !== 'mouse' || addressPinned) return;
+    clearTimeout(addressHideTimer);
+    addressHideTimer = setTimeout(() => { if (!addressPinned) closeClueAddress(); }, 180);
+  }
+  addressToggle.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') openClueAddress();
+  });
+  addressToggle.addEventListener('pointerleave', afterAddressHover);
+  addressNote.addEventListener('pointerenter', () => clearTimeout(addressHideTimer));
+  addressNote.addEventListener('pointerleave', afterAddressHover);
+  addressToggle.addEventListener('click', () => {
+    if (addressPinned) closeClueAddress();
+    else { addressPinned = true; openClueAddress(); }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!addressNote.hidden && !addressToggle.contains(event.target) && !addressNote.contains(event.target)) {
+      closeClueAddress();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !addressNote.hidden) closeClueAddress();
+  });
+  window.addEventListener('scroll', positionClueAddress, {passive:true,capture:true});
+  window.addEventListener('resize', positionClueAddress, {passive:true});
+
   function renderDay() {
     const d = getCurrent();
     $('day-title').textContent = d?.title || 'Tyrimas dar neprasidėjo';
@@ -164,12 +224,12 @@
     writeText($('story'), d?.story || release.forecast || 'Pirmasis tyrimo įrašas dar nepaskelbtas. Užsuk vėliau.');
     $('clue-box').hidden = !d?.clue;
     writeText($('clue'), d?.clue);
-    const addressToggle = $('clue-address-toggle');
     const address = typeof d?.addressHint === 'string' ? d.addressHint.trim() : '';
-    if (addressToggle.dataset.day !== (d?.id || '')) addressToggle.open = false;
+    if (addressToggle.dataset.day !== (d?.id || '') || !address) closeClueAddress();
     addressToggle.dataset.day = d?.id || '';
     addressToggle.hidden = !address;
     $('clue-address').textContent = address;
+    positionClueAddress();
     syncEvidenceButton();
     syncPins();
     updateCaseBar();
