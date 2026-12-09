@@ -433,7 +433,7 @@
       photo.alt = '';
       photo.loading = 'lazy';
       photo.addEventListener('error', () => { photo.src = './suspect-silhouette.svg'; }, {once: true});
-      button.append(photo, elem('span', label, 'suspect-number'), elem('strong', suspect.initials, 'suspect-initials'));
+      button.append(photo, elem('span', label, 'suspect-number'), elem('strong', suspect.name || suspect.initials, 'suspect-initials'));
       const discovered = foundUpdates[suspect.id] || {updates:[]};
       button.addEventListener('click', () => openSuspect(button, label, suspect, discovered));
       button.dataset.voteChoice=suspect.id;
@@ -571,7 +571,7 @@
     suspectOrigin = origin;
     $('suspect-dialog-label').textContent = label;
     const title = $('suspect-dialog-title');
-    title.textContent = suspect?.initials || 'Siūlyk savo įtariamąjį';
+    title.textContent = suspect?.name || suspect?.initials || 'Siūlyk savo įtariamąjį';
     const body = $('suspect-dialog-body'), actions = $('vote-actions'), status = $('vote-status');
     body.replaceChildren();
     actions.replaceChildren();
