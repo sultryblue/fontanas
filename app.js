@@ -33,9 +33,14 @@
     return node;
   }
 
-  function writeText(container, value) {
+  function writeText(container, value, emphasizedParagraph) {
     const paragraphs = typeof value === 'string' ? value.trim().split(/\n\s*\n/u).filter(Boolean) : [];
-    container.replaceChildren(...paragraphs.map(p => elem('p', p)));
+    container.replaceChildren(...paragraphs.map(p => {
+      if (p !== emphasizedParagraph) return elem('p', p);
+      const paragraph = elem('p');
+      paragraph.append(elem('strong', p));
+      return paragraph;
+    }));
   }
 
   function safeAsset(value) {
@@ -936,7 +941,8 @@
       }
       $('load-status').hidden = true;
     }
-    if (introChanged) writeText($('intro'), release.intro);
+    if (introChanged) writeText($('intro'), release.intro,
+      'Mums rūpi trys klausimai: kas buvo tas žmogus, ką jis veikė prie fontano ir kodėl taip skubiai pabėgo?');
     if (!release.days.length) renderDay();
     else changeDay(first && release.mode === 'demo' ? release.days[0].id : keepNewest || !dayMap().has(currentId) ? newest().id : currentId);
     renderSuspects();
