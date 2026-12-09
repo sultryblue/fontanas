@@ -164,6 +164,12 @@
     writeText($('story'), d?.story || release.forecast || 'Pirmasis tyrimo įrašas dar nepaskelbtas. Užsuk vėliau.');
     $('clue-box').hidden = !d?.clue;
     writeText($('clue'), d?.clue);
+    const addressToggle = $('clue-address-toggle');
+    const address = typeof d?.addressHint === 'string' ? d.addressHint.trim() : '';
+    if (addressToggle.dataset.day !== (d?.id || '')) addressToggle.open = false;
+    addressToggle.dataset.day = d?.id || '';
+    addressToggle.hidden = !address;
+    $('clue-address').textContent = address;
     syncEvidenceButton();
     syncPins();
     updateCaseBar();
@@ -853,6 +859,7 @@
     if (!data || !Array.isArray(data.days) || !Array.isArray(data.suspects)) throw new Error('invalid release');
     const keepNewest = !currentId || currentId === newest()?.id;
     const first = !release;
+    const introChanged = first || release.intro !== data.intro;
     release = {...data, days: [...data.days].sort((a,b) => a.number - b.number)};
     if (first) {
       storageKey = 'fontano-017:' + release.mode + ':' + location.pathname;
@@ -860,7 +867,6 @@
       loadFound();
       if (release.title && $('site-title').textContent.trim() !== release.title) $('site-title').textContent = release.title;
       document.title = $('site-title').textContent + ' · Byla Nr. 017';
-      writeText($('intro'), release.intro);
       const logo = safeAsset(release.logo?.src);
       if (logo) {
         const image = document.querySelector('.intro-seal');
@@ -870,6 +876,7 @@
       }
       $('load-status').hidden = true;
     }
+    if (introChanged) writeText($('intro'), release.intro);
     if (!release.days.length) renderDay();
     else changeDay(first && release.mode === 'demo' ? release.days[0].id : keepNewest || !dayMap().has(currentId) ? newest().id : currentId);
     renderSuspects();
