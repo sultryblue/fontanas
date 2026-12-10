@@ -707,3 +707,6 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 }
 .clue-address-note p{margin:0}
 .clue-address-note p+p{margin-top:.14rem}
+
+/* Overlap adjacent 256 px raster tiles by 1 px to cover fractional-scale seams. */
+#map .leaflet-tile-pane img.leaflet-tile{width:257px!important;height:257px!important}
