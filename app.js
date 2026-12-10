@@ -553,19 +553,6 @@
       list.append(button);
     }
     if (!number) list.append(elem('p', 'Įtariamųjų dosjė dar neatvertos.', 'suspect-empty'));
-    const other = elem('button', undefined, 'suspect-card suspect-other');
-    const portrait = elem('span', undefined, 'suspect-photo own-suspect-portrait');
-    portrait.setAttribute('aria-hidden', 'true');
-    portrait.append(elem('span', '?', 'own-suspect-mark'));
-    other.setAttribute('aria-label', 'Siūlyti savo įtariamąjį');
-    other.append(portrait, elem('span', 'Tavo versija', 'suspect-number'),
-      elem('strong', 'Siūlyti savo įtariamąjį', 'suspect-initials own-suspect-label'));
-    other.type = 'button';
-    other.setAttribute('aria-haspopup', 'dialog');
-    other.addEventListener('click', () => openSuspect(other, 'Tyrėjo versija'));
-    other.dataset.voteChoice='__other';
-    addSharedResult(other, '__other');
-    list.append(other);
   }
 
   let sharedBallot = null;
@@ -674,14 +661,18 @@
     $('vote-form-title').focus({preventScroll: true});
   }
 
+  const submitTheory = $('submit-theory');
+  submitTheory?.addEventListener('click', () => openSuspect(submitTheory, 'Tyrėjo versija'));
   let directFormOrigin = null;
   voteFormDialog.addEventListener('close', () => {
     voteFrame.removeAttribute('src');
     const origin = directFormOrigin;
     directFormOrigin = null;
     if (suspectDialog.open) suspectDialog.close();
-    else if (origin && currentView() === 'itariamieji') {
-      (origin.isConnected ? origin : document.querySelector('.suspect-other'))?.focus({preventScroll: true});
+    else if (origin) {
+      const active = $(currentView());
+      const target = active.contains(origin) ? origin : $('nav-' + currentView());
+      target?.focus({preventScroll: true});
     }
   });
 

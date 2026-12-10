@@ -23,13 +23,14 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261210-versiju-skiltis"></script>
+  <script defer src="app.js?v=20261210-versijos-mygtukas"></script>
   <script defer src="versijos.js?v=20261210-versiju-skiltis"></script>
   <style>
     .public-theories{margin-top:1rem;padding:.15rem .8rem;border:1px solid #c5ab73;border-left:3px solid var(--burgundy);border-radius:7px;background:var(--record-paper);color:var(--ink);overflow-wrap:anywhere}
     .case-navigation .nav-inner{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(.15rem,2.4vw,2rem)}
     @media(max-width:420px){.case-navigation .nav-inner{column-gap:0}.case-navigation .nav-inner a{padding-inline:.15rem;letter-spacing:.025em}}
     .public-theories{margin-top:0}
+    #submit-theory{min-height:44px;padding:.3rem .66rem;margin:0 0 .55rem}
     .public-theories-list .theory-author{margin-top:.12rem;color:var(--spruce);font-size:.8rem;line-height:1.35}
     .public-theories > p{margin:.25rem 0 .55rem;color:var(--muted);font-size:.875rem;line-height:1.4}
     .public-theories-list{list-style:none;padding:0;margin:.4rem 0 .55rem;}
@@ -177,6 +178,7 @@
         <section id="versijos" class="view frame archive-panel" aria-labelledby="theories-title" hidden>
           <div class="file-content">
             <h2 id="theories-title" tabindex="-1">Pradedančiųjų versijos</h2>
+            <button type="button" class="quiet" id="submit-theory" aria-haspopup="dialog">Pateikti savo versiją</button>
             <div class="public-theories" id="public-theories">
               <p>Čia rodomi tik tie spėjimai, kuriuos leista viešinti.</p>
               <p id="public-theories-status" role="status">Įkeliame spėjimus…</p>
