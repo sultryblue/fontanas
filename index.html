@@ -23,6 +23,15 @@
     }
   </script>
   <script defer src="app.js?v=20261210-tiesi-forma"></script>
+  <script defer src="versijos.js?v=20261210-1"></script>
+  <style>
+    .public-theories{margin-top:1rem;padding:.7rem .8rem;border:1px solid #8e754e80;border-radius:.55rem;overflow-wrap:anywhere}
+    .public-theories summary{cursor:pointer;font-weight:700}
+    .public-theories p{margin:.5rem 0}
+    .public-theories-list{padding-inline-start:1.35rem;margin:.5rem 0;max-height:17rem;overflow:auto;scrollbar-width:thin}
+    .public-theories-list li+li{border-top:1px solid #8e754e55}
+    .public-theories-list time{display:block;font-size:.86em;margin-bottom:.45rem}
+  </style>
 </head>
 <body>
   <a class="skip" href="#main">Pereiti prie turinio</a>
@@ -150,6 +159,12 @@
               <p class="fiction-note" id="fiction-note">Įtariamieji ir jų nuotraukos išgalvoti.<br>Bet koks sutapimas su realybe yra visiškai atsitiktinis :))</p>
             </div>
             <div id="suspect-list" class="dossiers"></div>
+            <details class="public-theories" id="public-theories">
+              <summary>Kolegų versijos</summary>
+              <p>Čia rodomi tik tie spėjimai, kuriuos leista viešinti. Autorių vardų nerodome.</p>
+              <p id="public-theories-status" role="status">Dar nėra paskelbtų spėjimų.</p>
+              <ol class="public-theories-list" id="public-theories-list" hidden></ol>
+            </details>
           </div>
         </section>
         <section id="archyvas" class="view frame archive-panel" aria-labelledby="archive-title" hidden>
