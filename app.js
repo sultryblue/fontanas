@@ -610,7 +610,6 @@
       field(dl, 'Ypatingi požymiai', suspect.bio);
       field(dl, 'Įprotis', suspect.habit);
       field(dl, 'Kodėl tikriname', suspect.suspicion);
-      field(dl, 'Būsena', discovered.status || suspect.status || 'Tikrinama');
       field(dl, 'Alibi', discovered.alibi || suspect.alibi);
       body.append(dl);
     }
