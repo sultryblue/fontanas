@@ -24,6 +24,55 @@
     return release.days.find(d => d.date === last?.date && d.time === last.time && pointOf(d)) || last;
   };
   const getCurrent = () => dayMap().get(currentId);
+  const journeySteps = {
+    'intro': ['01-ivadas-uzdarytas','Įvadas uždarytas'],
+    'story-end': ['02-teksto-pabaiga-matoma','Teksto pabaiga matoma'],
+    'map': ['03-zemelapis-judintas','Žemėlapis judintas arba artintas'],
+    'search': ['04-adreso-paieska','Paleista adreso paieška'],
+    'no-result': ['05-nerastas-adresas','Adreso paieška be rezultatų'],
+    'hint': ['06-adreso-uzuomina','Atverta adreso užuomina'],
+    'found': ['07-pirmas-ikalcio-radimas','Pirmas įkalčio radimas'],
+    'reopen': ['08-ikalcis-vel','Įkaltis peržiūrėtas dar kartą']
+  };
+  const sentJourney = new Set(), pendingJourney = new Map();
+  const liveAnalytics = () => release?.mode === 'live' && location.origin === 'https://sultryblue.github.io' &&
+    location.pathname === '/fontanas/' && !location.search;
+  function flushJourney() {
+    if (!liveAnalytics() || typeof window.goatcounter?.count !== 'function') return;
+    for (const [path, title] of pendingJourney) {
+      try {
+        window.goatcounter.count({path, title, referrer: '', event: true});
+        pendingJourney.delete(path);
+        sentJourney.add(path);
+        try { sessionStorage.setItem('fontano-kelias:' + path, '1'); } catch {}
+      } catch { /* Analytics must not affect the game. */ }
+    }
+  }
+  window.addEventListener('fontano-analytics-ready', flushJourney);
+  function trackJourney(step, day = currentId) {
+    if (!liveAnalytics() || !/^d\d{2}(?:-final)?$/u.test(day || '') || !release.days.some(d => d.id === day)) return;
+    const label = journeySteps[step];
+    if (!label) return;
+    const path = day + '-' + label[0];
+    if (sentJourney.has(path)) return;
+    try { if (sessionStorage.getItem('fontano-kelias:' + path)) return; } catch {}
+    pendingJourney.set(path, day.toUpperCase() + ' · ' + label[1]);
+    flushJourney();
+  }
+  let storyObserver;
+  function observeStoryEnd() {
+    storyObserver?.disconnect();
+    if (!liveAnalytics() || introDialog.open || typeof IntersectionObserver !== 'function') return;
+    const last = $('story').lastElementChild, day = currentId;
+    if (!last || !day) return;
+    const observer = new IntersectionObserver(entries => {
+      if (storyObserver !== observer || introDialog.open || $('tyrimas').hidden || !entries.some(e => e.intersectionRatio >= 0.6)) return;
+      trackJourney('story-end', day);
+      observer.disconnect();
+    }, {threshold: 0.6});
+    storyObserver = observer;
+    observer.observe(last);
+  }
   const numberOf = (day) => String(day.number).padStart(2, '0');
 
   function elem(tag, text, klass) {
@@ -192,6 +241,7 @@
     if (addressToggle.hidden) return;
     addressNote.hidden = false;
     addressToggle.setAttribute('aria-expanded', 'true');
+    trackJourney('hint');
     positionClueAddress();
   }
   function afterAddressHover(event) {
@@ -237,6 +287,7 @@
     positionClueAddress();
     syncEvidenceButton();
     syncPins();
+    observeStoryEnd();
     updateCaseBar();
   }
 
@@ -275,6 +326,7 @@
   function showEvidence(id, fromPin = false) {
     const day = dayMap().get(id);
     if (!day || evidenceDialog.open) return;
+    const previouslyFound = found.has(id);
     if (fromPin) {
       found.add(id);
       writeLocal(storageKey + ':found', JSON.stringify([...found]));
@@ -302,7 +354,9 @@
       else body.append(figure);
     }
     evidenceDialog.showModal();
-    if (mapped && typeof window.goatcounter?.count === 'function') {
+    if (mapped && fromPin && !previouslyFound) trackJourney('found', id);
+    if (mapped && previouslyFound) trackJourney('reopen', id);
+    if (mapped && liveAnalytics() && typeof window.goatcounter?.count === 'function') {
       try {
         window.goatcounter.count({path: 'ikalcio-atidarymas', title: 'Įkalčio atidarymas', referrer: '', event: true});
       } catch { /* The game works without analytics. */ }
@@ -349,6 +403,20 @@
     map.on('zoomend', syncPins);
     map.on('moveend', updateMapReset);
     map.on('click', dismissSearchResults);
+    map.on('dragstart', () => trackJourney('map'));
+    const mapSurface = $('map');
+    mapSurface.addEventListener('wheel', (event) => {
+      if (event.deltaY && map.scrollWheelZoom.enabled()) trackJourney('map');
+    }, {passive: true});
+    mapSurface.addEventListener('dblclick', (event) => {
+      if (!event.target.closest('[data-evidence-id]') && map.doubleClickZoom.enabled()) trackJourney('map');
+    });
+    mapSurface.addEventListener('touchstart', event => {
+      if (event.touches.length > 1 && map.touchZoom.enabled()) trackJourney('map');
+    }, {passive: true});
+    mapSurface.addEventListener('keydown', event => {
+      if (event.target === mapSurface && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(event.key)) trackJourney('map');
+    });
     syncPins();
   }
 
@@ -751,6 +819,7 @@
 
   function selectAddress(row) {
     if (!map || !searchLayer) return;
+    trackJourney('map');
     clickedAddress = row[0];
     searchLayer.clearLayers();
     L.circleMarker([row[1],row[2]], {radius: 8, color: '#10445c', weight: 3, fillColor: '#f5fbff', fillOpacity: 1})
@@ -776,6 +845,7 @@
     result.hidden = true;
     if (query.length < 2 && !/^\d$/u.test(query)) { $('search-status').textContent = 'Įrašyk bent dvi raides arba namo numerį.'; return; }
     if (!map) { $('search-status').textContent = 'Žemėlapis dar nepasiekiamas.'; return; }
+    trackJourney('search');
     $('search-submit').disabled = true;
     $('search-status').textContent = 'Ieškome…';
     try {
@@ -800,6 +870,7 @@
         const li = elem('li'); li.append(input); result.append(li);
       }
       result.hidden = !hits.length;
+      if (!hits.length) trackJourney('no-result');
       $('search-status').textContent = hits.length
         ? (hits.length > 8 ? 'Rodomi 8 tiksliausi rezultatai. Pasirink adresą.' : 'Pasirink adresą iš sąrašo.')
         : 'Nieko neradome. Patikslink gatvę ar vietovę arba pabandyk be namo numerio.';
@@ -850,6 +921,7 @@
     if (introDialog.open || !$('intro').textContent.trim()) return;
     quietIntroFocus($('start-case'));
     introDialog.showModal();
+    storyObserver?.disconnect();
   }
   const soundtrack = $('case-music');
   const musicToggle = $('music-toggle');
@@ -910,6 +982,8 @@
     introDialog.close();
   });
   introDialog.addEventListener('close', () => {
+    trackJourney('intro');
+    observeStoryEnd();
     try { sessionStorage.setItem(storageKey + ':intro-seen', '1'); } catch {}
     const target = $('nav-' + currentView());
     if (pointerClosedIntro) quietIntroFocus(target);

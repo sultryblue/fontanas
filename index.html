@@ -17,12 +17,13 @@
       window.goatcounter = {path: '/fontanas/', referrer: '', title: 'Fontano paslaptis'};
       const script = document.createElement('script');
       script.dataset.goatcounter = 'https://sultryblue.goatcounter.com/count';
+      script.addEventListener('load', () => window.dispatchEvent(new Event('fontano-analytics-ready')), {once: true});
       script.src = 'https://gc.zgo.at/count.js';
       script.async = true;
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261210-zurnalas-tekste"></script>
+  <script defer src="app.js?v=20261210-kelio-skaitikliai"></script>
   <script defer src="versijos.js?v=20261210-2"></script>
   <style>
     .public-theories{margin-top:1rem;padding:.15rem .8rem;border:1px solid #c5ab73;border-left:3px solid var(--burgundy);border-radius:7px;background:var(--record-paper);color:var(--ink);overflow-wrap:anywhere}
