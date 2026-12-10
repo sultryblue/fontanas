@@ -552,7 +552,17 @@
       addSharedResult(button, suspect.id);
       list.append(button);
     }
-    if (!number) list.append(elem('p', 'Įtariamųjų dosjė dar neatvertos.', 'suspect-empty'));
+    if (!actualDay.has('d09-final')) {
+      for (let slot = number + 1; slot <= 4; slot += 1) {
+        const card = elem('div', undefined, 'suspect-card suspect-sealed');
+        const cover = elem('span', undefined, 'suspect-photo own-suspect-portrait');
+        cover.setAttribute('aria-hidden', 'true');
+        cover.append(elem('span', '?', 'own-suspect-mark'));
+        card.append(cover, elem('span', 'Įtariamasis Nr. ' + slot, 'suspect-number'),
+          elem('span', 'Dosjė dar neatverta', 'sr-only'));
+        list.append(card);
+      }
+    } else if (!number) list.append(elem('p', 'Įtariamųjų dosjė dar neatvertos.', 'suspect-empty'));
   }
 
   let sharedBallot = null;
