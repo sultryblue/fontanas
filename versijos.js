@@ -28,6 +28,10 @@
         const time = document.createElement('time');
         time.dateTime = row.day;
         time.textContent = format.format(date);
+        if (typeof row.author === 'string') {
+          const author = row.author.trim();
+          if (author && author.length <= 60) time.append(document.createTextNode(' · ' + author));
+        }
         item.append(guess, time);
         rows.push(item);
       }
