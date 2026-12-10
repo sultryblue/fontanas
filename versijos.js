@@ -18,10 +18,13 @@
         if (!row || typeof row.text !== 'string' || row.text.length > 500 ||
             typeof row.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.day)) continue;
         const text = row.text.normalize('NFC').trim();
-        const key = text.replace(/\s+/gu,' ').toLocaleLowerCase('lt').replace(/[.!?…]+$/u,'');
+        const reason = typeof row.reason === 'string' && row.reason.length <= 500 ? row.reason.normalize('NFC').trim() : '';
+        const normalize = value => value.replace(/\s+/gu,' ').toLocaleLowerCase('lt').replace(/[.!?…]+$/u,'');
+        const key = normalize(text);
+        const rowKey = JSON.stringify([key, normalize(reason)]);
         const date = new Date(row.day + 'T12:00:00+02:00');
-        if (!key || seen.has(key) || !Number.isFinite(date.getTime())) continue;
-        seen.add(key);
+        if (!key || seen.has(rowKey) || !Number.isFinite(date.getTime())) continue;
+        seen.add(rowKey);
         const item = document.createElement('li');
         const guess = document.createElement('p');
         guess.textContent = text;
@@ -32,7 +35,16 @@
           const author = row.author.trim();
           if (author && author.length <= 60) time.append(document.createTextNode(' · ' + author));
         }
-        item.append(guess, time);
+        item.append(guess);
+        if (reason) {
+          const explanation = document.createElement('p');
+          explanation.className = 'theory-reason';
+          const label = document.createElement('strong');
+          label.textContent = 'Kodėl?';
+          explanation.append(label, document.createTextNode(' ' + reason));
+          item.append(explanation);
+        }
+        item.append(time);
         rows.push(item);
       }
       list.replaceChildren(...rows);
