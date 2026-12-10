@@ -56,10 +56,12 @@
     if (!liveAnalytics() || !/^d\d{2}(?:-final)?$/u.test(day || '') || !release.days.some(d => d.id === day)) return;
     const label = journeySteps[step];
     if (!label) return;
-    const path = day + '-' + label[0];
-    if (sentJourney.has(path)) return;
+    queueJourney(day + '-' + label[0], day.toUpperCase() + ' · ' + label[1]);
+  }
+  function queueJourney(path, title) {
+    if (!liveAnalytics() || sentJourney.has(path)) return;
     try { if (sessionStorage.getItem('fontano-kelias:' + path)) return; } catch {}
-    pendingJourney.set(path, day.toUpperCase() + ' · ' + label[1]);
+    pendingJourney.set(path, title);
     flushJourney();
   }
   let storyObserver;
@@ -178,7 +180,10 @@
     if (!map) initializeMap();
     if (name === 'itariamieji') trackJourney('suspects');
     if (name === 'archyvas') trackJourney('archive');
-    if (name === 'versijos') document.dispatchEvent(new Event('fontano-theories-open'));
+    if (name === 'versijos') {
+      document.dispatchEvent(new Event('fontano-theories-open'));
+      if (!introDialog.open) queueJourney('versijos-atvertos', 'Atverta „Versijų“ skiltis');
+    }
 
     if (focus) {
       $('paper-column').scrollTop = 0;
