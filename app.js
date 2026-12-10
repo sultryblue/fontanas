@@ -295,7 +295,11 @@
     writeText(body, day.found || 'Perskaityk šios dienos tyrėjų įrašą.');
     for (const [media, video] of [[day.image, false], [day.video, true]]) {
       const figure = makeMedia(media, video);
-      if (figure) body.append(figure);
+      if (!figure) continue;
+      const after = media?.inlineAfterParagraph;
+      const anchor = Number.isInteger(after) && after > 0 ? body.querySelectorAll(':scope > p')[after - 1] : null;
+      if (anchor) anchor.after(figure);
+      else body.append(figure);
     }
     evidenceDialog.showModal();
     if (mapped && typeof window.goatcounter?.count === 'function') {
