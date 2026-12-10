@@ -711,5 +711,3 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 /* Leaflet uses additive blending; turn it off where tiles overlap to avoid bright seams. */
 #map .leaflet-tile-pane img.leaflet-tile{mix-blend-mode:normal;width:257px!important;height:257px!important}
 
-.case-suspect-name{color:var(--burgundy);font-weight:700}
-#evidence.clue-found .case-suspect-name{color:#ffd9ca}
