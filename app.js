@@ -567,12 +567,27 @@
     $('vote-form-title').focus({preventScroll: true});
   }
 
+  let directFormOrigin = null;
   voteFormDialog.addEventListener('close', () => {
     voteFrame.removeAttribute('src');
+    const origin = directFormOrigin;
+    directFormOrigin = null;
     if (suspectDialog.open) suspectDialog.close();
+    else if (origin && currentView() === 'itariamieji') {
+      (origin.isConnected ? origin : document.querySelector('.suspect-other'))?.focus({preventScroll: true});
+    }
   });
 
   function openSuspect(origin, label, suspect, discovered) {
+    if (!suspect && !sharedEndpoint('ballot')) {
+      const suggestion = ballotLink(release.suggestionUrl);
+      const embedded = suggestion && googleEmbedURL(suggestion);
+      if (embedded) {
+        directFormOrigin = origin;
+        showVoteForm(suggestion, embedded, null);
+        return;
+      }
+    }
     suspectOrigin = origin;
     $('suspect-dialog-label').textContent = label;
     const title = $('suspect-dialog-title');
