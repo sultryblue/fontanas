@@ -33,27 +33,12 @@
     return node;
   }
 
-  function appendSuspectText(node, value) {
-    const names = (release?.suspects || []).flatMap(s => [s.name, ...(Array.isArray(s.nameForms) ? s.nameForms : [])])
-      .filter(s => typeof s === 'string' && s.trim()).sort((a,b) => b.length-a.length);
-    if (!names.length) { node.textContent = value; return; }
-    const escaped = names.map(s => s.replace(/[.*+?^\$\{\}()|[\]\\]/g, '\\$&'));
-    const matches = new RegExp('(?<![\\p{L}\\p{M}])(?:' + escaped.join('|') + ')(?![\\p{L}\\p{M}])', 'giu');
-    let offset = 0;
-    for (const match of value.matchAll(matches)) {
-      node.append(document.createTextNode(value.slice(offset, match.index)), elem('strong', match[0], 'case-suspect-name'));
-      offset = match.index + match[0].length;
-    }
-    node.append(document.createTextNode(value.slice(offset)));
-  }
-
   function writeText(container, value, emphasizedParagraph) {
     const paragraphs = typeof value === 'string' ? value.trim().split(/\n\s*\n/u).filter(Boolean) : [];
     container.replaceChildren(...paragraphs.map(p => {
+      if (p !== emphasizedParagraph) return elem('p', p);
       const paragraph = elem('p');
-      const target = p === emphasizedParagraph ? elem('strong') : paragraph;
-      appendSuspectText(target, p);
-      if (target !== paragraph) paragraph.append(target);
+      paragraph.append(elem('strong', p));
       return paragraph;
     }));
   }
@@ -425,11 +410,7 @@
   }
 
   function field(dl, label, value) {
-    if (typeof value === 'string' && value.trim()) {
-      const detail = elem('dd');
-      appendSuspectText(detail, value);
-      dl.append(elem('dt', label), detail);
-    }
+    if (typeof value === 'string' && value.trim()) dl.append(elem('dt', label), elem('dd', value));
   }
 
   function renderSuspects() {
@@ -457,7 +438,7 @@
       photo.alt = '';
       photo.loading = 'lazy';
       photo.addEventListener('error', () => { photo.src = './suspect-silhouette.svg'; }, {once: true});
-      button.append(photo, elem('span', label, 'suspect-number'), elem('strong', suspect.name || suspect.initials, 'suspect-initials case-suspect-name'));
+      button.append(photo, elem('span', label, 'suspect-number'), elem('strong', suspect.name || suspect.initials, 'suspect-initials'));
       const discovered = foundUpdates[suspect.id] || {updates:[]};
       button.addEventListener('click', () => openSuspect(button, label, suspect, discovered));
       button.dataset.voteChoice=suspect.id;
