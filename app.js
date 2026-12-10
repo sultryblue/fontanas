@@ -819,8 +819,20 @@
     e.preventDefault(); navigate(id);
   });
   window.addEventListener('hashchange', () => release && view(currentView()));
+  function quietIntroFocus(target) {
+    if (!target || target.classList.contains('intro-pointer-focus')) return;
+    target.classList.add('intro-pointer-focus');
+    const clearQuietFocus = () => {
+      target.classList.remove('intro-pointer-focus');
+      target.removeEventListener('blur', clearQuietFocus);
+      document.removeEventListener('keydown', clearQuietFocus, true);
+    };
+    target.addEventListener('blur', clearQuietFocus, {once:true});
+    document.addEventListener('keydown', clearQuietFocus, {once:true,capture:true});
+  }
   function openIntro() {
     if (introDialog.open || !$('intro').textContent.trim()) return;
+    quietIntroFocus($('start-case'));
     introDialog.showModal();
   }
   const soundtrack = $('case-music');
@@ -870,7 +882,7 @@
   }
   let pointerClosedIntro = false;
   function noteIntroInput(event) {
-    pointerClosedIntro = event.detail > 0;
+    pointerClosedIntro = event.detail > 0 || Boolean(event.pointerType);
     startCaseMusic();
   }
   $('start-case').addEventListener('click', noteIntroInput);
@@ -884,16 +896,7 @@
   introDialog.addEventListener('close', () => {
     try { sessionStorage.setItem(storageKey + ':intro-seen', '1'); } catch {}
     const target = $('nav-' + currentView());
-    if (pointerClosedIntro && target) {
-      target.classList.add('intro-pointer-focus');
-      const clearPointerFocus = () => {
-        target.classList.remove('intro-pointer-focus');
-        target.removeEventListener('blur', clearPointerFocus);
-        document.removeEventListener('keydown', clearPointerFocus, true);
-      };
-      target.addEventListener('blur', clearPointerFocus, {once:true});
-      document.addEventListener('keydown', clearPointerFocus, {once:true,capture:true});
-    }
+    if (pointerClosedIntro) quietIntroFocus(target);
     pointerClosedIntro = false;
     target?.focus({preventScroll:true});
   });

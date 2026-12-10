@@ -589,7 +589,7 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 /* Broader desktop cover with the original vector proportions. */
 .footer{padding-block:.65rem}
 .footer .footer-inner{font-size:.75rem;line-height:1.35;column-gap:1rem}
-.nav-inner a.intro-pointer-focus:focus{outline:none}
+.nav-inner a.intro-pointer-focus:focus,#start-case.intro-pointer-focus:focus{outline:none}
 @media(min-width:761px){
   .masthead-inner{padding-block:clamp(1.05rem,2vw,1.42rem) .27rem}
   .hero-copy{width:min(87%,36.75rem);padding-block:.7rem .8rem}
