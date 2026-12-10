@@ -537,19 +537,29 @@
       if (suspect.releaseDay && !actualDay.has(suspect.releaseDay)) continue;
       number += 1;
       const label = 'Įtariamasis Nr. ' + number;
-      const button = elem('button', undefined, 'suspect-card');
-      button.type = 'button';
-      button.setAttribute('aria-haspopup', 'dialog');
+      const verdict = actualDay.has(suspect.releaseDay) && typeof suspect.verdict === 'string' && suspect.verdict;
+      const button = elem(verdict ? 'div' : 'button', undefined, verdict ? 'suspect-card suspect-closed' : 'suspect-card');
+      if (!verdict) {
+        button.type = 'button';
+        button.setAttribute('aria-haspopup', 'dialog');
+      }
       const photo = elem('img', undefined, 'suspect-photo');
       photo.src = safeAsset(suspect.image?.src) || './suspect-silhouette.svg';
       photo.alt = '';
       photo.loading = 'lazy';
       photo.addEventListener('error', () => { photo.src = './suspect-silhouette.svg'; }, {once: true});
-      button.append(photo, elem('span', label, 'suspect-number'), elem('strong', suspect.name || suspect.initials, 'suspect-initials'));
-      const discovered = foundUpdates[suspect.id] || {updates:[]};
-      button.addEventListener('click', () => openSuspect(button, label, suspect, discovered));
-      button.dataset.voteChoice=suspect.id;
-      addSharedResult(button, suspect.id);
+      let picture = photo;
+      if (verdict) {
+        picture = elem('div', undefined, 'suspect-photo-frame');
+        picture.append(photo, elem('span', verdict, 'suspect-stamp'));
+      }
+      button.append(picture, elem('span', label, 'suspect-number'), elem('strong', suspect.name || suspect.initials, 'suspect-initials'));
+      if (!verdict) {
+        const discovered = foundUpdates[suspect.id] || {updates:[]};
+        button.addEventListener('click', () => openSuspect(button, label, suspect, discovered));
+        button.dataset.voteChoice=suspect.id;
+        addSharedResult(button, suspect.id);
+      }
       list.append(button);
     }
     if (!actualDay.has('d09-final')) {
@@ -557,9 +567,9 @@
         const card = elem('div', undefined, 'suspect-card suspect-sealed');
         const cover = elem('span', undefined, 'suspect-photo own-suspect-portrait');
         cover.setAttribute('aria-hidden', 'true');
-        cover.append(elem('span', '?', 'own-suspect-mark'));
+        cover.append(elem('span', '?', 'own-suspect-mark'), elem('span', 'Dar neatskleistas', 'suspect-stamp'));
         card.append(cover, elem('span', 'Įtariamasis Nr. ' + slot, 'suspect-number'),
-          elem('span', 'Dosjė dar neatverta', 'sr-only'));
+          elem('span', 'Dar neatskleistas', 'sr-only'));
         list.append(card);
       }
     } else if (!number) list.append(elem('p', 'Įtariamųjų dosjė dar neatvertos.', 'suspect-empty'));

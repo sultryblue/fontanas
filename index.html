@@ -23,16 +23,22 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261210-uzvertos-dosje"></script>
+  <script defer src="app.js?v=20261210-dosje-antspaudai"></script>
   <script defer src="versijos.js?v=20261210-versiju-skiltis"></script>
   <style>
     .public-theories{margin-top:1rem;padding:.15rem .8rem;border:1px solid #c5ab73;border-left:3px solid var(--burgundy);border-radius:7px;background:var(--record-paper);color:var(--ink);overflow-wrap:anywhere}
     .case-navigation .nav-inner{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(.15rem,2.4vw,2rem)}
     @media(max-width:420px){.case-navigation .nav-inner{column-gap:0}.case-navigation .nav-inner a{padding-inline:.15rem;letter-spacing:.025em}}
     .suspect-card.suspect-sealed{cursor:default}
-    .suspect-card.suspect-sealed:hover{border-color:#c5ab73}
+    .suspect-card.suspect-sealed:hover,.suspect-card.suspect-closed:hover{border-color:#c5ab73}
+    .suspect-card.suspect-closed{cursor:default}
+    .suspect-photo-frame{display:block;position:relative;width:100%}
+    .suspect-photo-frame .suspect-photo{display:block}
+    .suspect-stamp{position:absolute;z-index:1;left:50%;top:70%;transform:translate(-50%,-50%) rotate(-12deg);white-space:nowrap;border:3px double currentColor;border-radius:3px;padding:.18em .38em;color:var(--burgundy);background:#fffaf0ea;font:750 clamp(.54rem,1.15vw,.78rem)/1.15 var(--case-label);letter-spacing:.045em;text-transform:uppercase;pointer-events:none}
+    .suspect-closed .suspect-stamp{top:64%;font-size:clamp(.65rem,1.35vw,.92rem);background:var(--record-paper)}
     .public-theories{margin-top:0}
-    #submit-theory{min-height:44px;padding:.3rem .66rem;margin:0 0 .55rem}
+    #submit-theory{min-height:44px;padding:.3rem .66rem;margin:0 0 .55rem;background:var(--burgundy);border-color:#b5945d;color:var(--ivory)}
+    #submit-theory:hover:not(:disabled){background:#5a1b22;color:#fff7e6}
     .public-theories-list .theory-author{margin-top:.12rem;color:var(--spruce);font-size:.8rem;line-height:1.35}
     .public-theories > p{margin:.25rem 0 .55rem;color:var(--muted);font-size:.875rem;line-height:1.4}
     .public-theories-list{list-style:none;padding:0;margin:.4rem 0 .55rem;}
