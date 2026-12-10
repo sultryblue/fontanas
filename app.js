@@ -32,7 +32,10 @@
     'no-result': ['05-nerastas-adresas','Adreso paieška be rezultatų'],
     'hint': ['06-adreso-uzuomina','Atverta adreso užuomina'],
     'found': ['07-pirmas-ikalcio-radimas','Pirmas įkalčio radimas'],
-    'reopen': ['08-ikalcis-vel','Įkaltis peržiūrėtas dar kartą']
+    'reopen': ['08-ikalcis-vel','Įkaltis peržiūrėtas dar kartą'],
+    'story-scroll': ['09-tekstas-slinktas','Slinktas tyrimo tekstas'],
+    'suspects': ['10-itariamieji-atverti','Atverta „Įtariamųjų“ skiltis'],
+    'archive': ['11-archyvas-atvertas','Atverta „Archyvo“ skiltis']
   };
   const sentJourney = new Set(), pendingJourney = new Map();
   const liveAnalytics = () => release?.mode === 'live' && location.origin === 'https://sultryblue.github.io' &&
@@ -73,6 +76,34 @@
     storyObserver = observer;
     observer.observe(last);
   }
+  const storyCard = $('story').closest('.day-file');
+  function canTrackStoryScroll() {
+    return liveAnalytics() && !introDialog.open && !evidenceDialog.open &&
+      !suspectDialog.open && !$('tyrimas').hidden;
+  }
+  storyCard.addEventListener('scroll', () => {
+    if (canTrackStoryScroll() && storyCard.scrollTop >= 48) trackJourney('story-scroll');
+  }, {passive: true});
+  let previousScrollY = window.scrollY, scrollStartY = window.scrollY, storyScrollInput = -Infinity;
+  function markStoryScrollInput(event) {
+    if (event.target instanceof Element && event.target.closest('#map, input, textarea, select')) return;
+    if (performance.now() - storyScrollInput > 1200) scrollStartY = previousScrollY;
+    storyScrollInput = performance.now();
+  }
+  window.addEventListener('wheel', markStoryScrollInput, {passive: true});
+  window.addEventListener('touchmove', markStoryScrollInput, {passive: true});
+  window.addEventListener('keydown', event => {
+    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key)) markStoryScrollInput(event);
+  });
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const traveled = Math.abs(y - scrollStartY);
+    const directionChanged = (y - previousScrollY) * (y - scrollStartY) < 0;
+    previousScrollY = y;
+    if (directionChanged || traveled < 48 || performance.now() - storyScrollInput > 1200 || !canTrackStoryScroll()) return;
+    const r = $('story').getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) trackJourney('story-scroll');
+  }, {passive: true});
   const numberOf = (day) => String(day.number).padStart(2, '0');
 
   function elem(tag, text, klass) {
@@ -145,6 +176,8 @@
     }
     $('case-desk').hidden = false;
     if (!map) initializeMap();
+    if (name === 'itariamieji') trackJourney('suspects');
+    if (name === 'archyvas') trackJourney('archive');
     if (focus) {
       $('paper-column').scrollTop = 0;
       $(heading[name]).focus({preventScroll: true});
