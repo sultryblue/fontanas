@@ -25,12 +25,13 @@
   <script defer src="app.js?v=20261210-tiesi-forma"></script>
   <script defer src="versijos.js?v=20261210-1"></script>
   <style>
-    .public-theories{margin-top:1rem;padding:.7rem .8rem;border:1px solid #8e754e80;border-radius:.55rem;overflow-wrap:anywhere}
-    .public-theories summary{cursor:pointer;font-weight:700}
-    .public-theories p{margin:.5rem 0}
-    .public-theories-list{padding-inline-start:1.35rem;margin:.5rem 0;max-height:17rem;overflow:auto;scrollbar-width:thin}
-    .public-theories-list li+li{border-top:1px solid #8e754e55}
-    .public-theories-list time{display:block;font-size:.86em;margin-bottom:.45rem}
+    .public-theories{margin-top:1rem;padding:.15rem .8rem;border:1px solid #c5ab73;border-left:3px solid var(--burgundy);border-radius:7px;background:var(--record-paper);color:var(--ink);overflow-wrap:anywhere}
+    .public-theories summary{padding:.55rem 0;cursor:pointer;color:var(--spruce);font-weight:700}
+    .public-theories > p{margin:.25rem 0 .55rem;color:var(--muted);font-size:.875rem;line-height:1.4}
+    .public-theories-list{list-style:none;padding:0;margin:.4rem 0 .55rem;max-height:17rem;overflow:auto;scrollbar-width:thin}
+    .public-theories-list li{padding:.42rem 0;border-top:1px solid #c5ab7380}
+    .public-theories-list p{margin:0;font-size:.95rem;line-height:1.4}
+    .public-theories-list time{display:block;margin-top:.18rem;color:var(--muted);font-size:.8rem;line-height:1.35}
   </style>
 </head>
 <body>
@@ -161,7 +162,7 @@
             <div id="suspect-list" class="dossiers"></div>
             <details class="public-theories" id="public-theories">
               <summary>Kolegų versijos</summary>
-              <p>Čia rodomi tik tie spėjimai, kuriuos leista viešinti. Autorių vardų nerodome.</p>
+              <p>Čia rodomi tik tie spėjimai, kuriuos leista viešinti.</p>
               <p id="public-theories-status" role="status">Dar nėra paskelbtų spėjimų.</p>
               <ol class="public-theories-list" id="public-theories-list" hidden></ol>
             </details>
