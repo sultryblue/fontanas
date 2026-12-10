@@ -23,13 +23,16 @@
       document.head.append(script);
     }
   </script>
-  <script defer src="app.js?v=20261210-kelio-skaitikliai-v2"></script>
-  <script defer src="versijos.js?v=20261210-kodel"></script>
+  <script defer src="app.js?v=20261210-versiju-skiltis"></script>
+  <script defer src="versijos.js?v=20261210-versiju-skiltis"></script>
   <style>
     .public-theories{margin-top:1rem;padding:.15rem .8rem;border:1px solid #c5ab73;border-left:3px solid var(--burgundy);border-radius:7px;background:var(--record-paper);color:var(--ink);overflow-wrap:anywhere}
-    .public-theories summary{padding:.55rem 0;cursor:pointer;color:var(--spruce);font-weight:700}
+    .case-navigation .nav-inner{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(.15rem,2.4vw,2rem)}
+    @media(max-width:420px){.case-navigation .nav-inner{column-gap:0}.case-navigation .nav-inner a{padding-inline:.15rem;letter-spacing:.025em}}
+    .public-theories{margin-top:0}
+    .public-theories-list .theory-author{margin-top:.12rem;color:var(--spruce);font-size:.8rem;line-height:1.35}
     .public-theories > p{margin:.25rem 0 .55rem;color:var(--muted);font-size:.875rem;line-height:1.4}
-    .public-theories-list{list-style:none;padding:0;margin:.4rem 0 .55rem;max-height:17rem;overflow:auto;scrollbar-width:thin}
+    .public-theories-list{list-style:none;padding:0;margin:.4rem 0 .55rem;}
     .public-theories-list li{padding:.42rem 0;border-top:1px solid #c5ab7380}
     .public-theories-list p{margin:0;color:var(--burgundy);font-size:.85rem;line-height:1.4}
     .public-theories-list .theory-reason{margin:.16rem 0 0;color:var(--ink);font-size:.82rem;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere}
@@ -118,6 +121,7 @@
         <a href="#tyrimas" id="nav-tyrimas" aria-current="page">Tyrimas</a>
         <a href="#itariamieji" id="nav-itariamieji">Įtariamieji</a>
         <a href="#archyvas" id="nav-archyvas">Archyvas</a>
+        <a href="#versijos" id="nav-versijos">Versijos</a>
       </div>
     </nav>
       <div class="release-clock" id="release-clock" hidden>
@@ -162,18 +166,22 @@
               <p class="fiction-note" id="fiction-note">Įtariamieji ir jų nuotraukos išgalvoti.<br>Bet koks sutapimas su realybe yra visiškai atsitiktinis :))</p>
             </div>
             <div id="suspect-list" class="dossiers"></div>
-            <details class="public-theories" id="public-theories">
-              <summary>Kolegų versijos</summary>
-              <p>Čia rodomi tik tie spėjimai, kuriuos leista viešinti.</p>
-              <p id="public-theories-status" role="status">Dar nėra paskelbtų spėjimų.</p>
-              <ol class="public-theories-list" id="public-theories-list" hidden></ol>
-            </details>
           </div>
         </section>
         <section id="archyvas" class="view frame archive-panel" aria-labelledby="archive-title" hidden>
           <div class="file-content">
             <h2 id="archive-title" class="sr-only" tabindex="-1">Tyrimo archyvas</h2>
             <div id="archive-list" class="archive-list"></div>
+          </div>
+        </section>
+        <section id="versijos" class="view frame archive-panel" aria-labelledby="theories-title" hidden>
+          <div class="file-content">
+            <h2 id="theories-title" tabindex="-1">Pradedančiųjų versijos</h2>
+            <div class="public-theories" id="public-theories">
+              <p>Čia rodomi tik tie spėjimai, kuriuos leista viešinti.</p>
+              <p id="public-theories-status" role="status">Įkeliame spėjimus…</p>
+              <ol class="public-theories-list" id="public-theories-list" hidden></ol>
+            </div>
           </div>
         </section>
       </div>

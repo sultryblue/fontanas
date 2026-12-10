@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const views = ['tyrimas', 'itariamieji', 'archyvas'];
-  const heading = {tyrimas: 'day-title', itariamieji: 'suspects-title', archyvas: 'archive-title'};
+  const views = ['tyrimas', 'itariamieji', 'archyvas', 'versijos'];
+  const heading = {tyrimas: 'day-title', itariamieji: 'suspects-title', archyvas: 'archive-title', versijos: 'theories-title'};
   const center = [55.713, 21.158];
   const baseZoom = 12;
   const clueZoom = 16;
@@ -178,6 +178,8 @@
     if (!map) initializeMap();
     if (name === 'itariamieji') trackJourney('suspects');
     if (name === 'archyvas') trackJourney('archive');
+    if (name === 'versijos') document.dispatchEvent(new Event('fontano-theories-open'));
+
     if (focus) {
       $('paper-column').scrollTop = 0;
       $(heading[name]).focus({preventScroll: true});

@@ -1,12 +1,12 @@
 (() => {
-  const box = document.getElementById('public-theories');
+  const box = document.getElementById('versijos');
   const status = document.getElementById('public-theories-status');
   const list = document.getElementById('public-theories-list');
   if (!box || !status || !list) return;
   const format = new Intl.DateTimeFormat('lt-LT', {day:'numeric', month:'long', timeZone:'Europe/Vilnius'});
   let updated = 0, pending = false;
   async function load() {
-    if (!box.open || pending || Date.now() - updated < 60_000) return;
+    if (box.hidden || pending || Date.now() - updated < 60_000) return;
     pending = true;
     try {
       const response = await fetch('./public-theories.json', {cache:'no-store', credentials:'omit'});
@@ -27,21 +27,24 @@
         seen.add(rowKey);
         const item = document.createElement('li');
         const guess = document.createElement('p');
-        guess.textContent = text;
+        appendField(guess, 'Įtariamasis:', text);
+        item.append(guess);
         const time = document.createElement('time');
         time.dateTime = row.day;
         time.textContent = format.format(date);
         if (typeof row.author === 'string') {
           const author = row.author.trim();
-          if (author && author.length <= 60) time.append(document.createTextNode(' · ' + author));
+          if (author && author.length <= 60) {
+            const byline = document.createElement('p');
+            byline.className = 'theory-author';
+            appendField(byline, 'Įtarinėtojas:', author);
+            item.append(byline);
+          }
         }
-        item.append(guess);
         if (reason) {
           const explanation = document.createElement('p');
           explanation.className = 'theory-reason';
-          const label = document.createElement('strong');
-          label.textContent = 'Kodėl?';
-          explanation.append(label, document.createTextNode(' ' + reason));
+          appendField(explanation, 'Įtarimo priežastis:', reason);
           item.append(explanation);
         }
         item.append(time);
@@ -57,6 +60,12 @@
       status.textContent = 'Versijų šiuo metu nepavyko įkelti. Pabandyk vėliau.';
     } finally { pending = false; }
   }
-  box.addEventListener('toggle', load);
+  function appendField(node, title, value) {
+    const label = document.createElement('strong');
+    label.textContent = title;
+    node.append(label, document.createTextNode(' ' + value));
+  }
+  document.addEventListener('fontano-theories-open', load);
+  load();
   setInterval(load, 60_000);
 })();
