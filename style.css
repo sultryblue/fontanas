@@ -708,4 +708,5 @@ button.primary:hover:not(:disabled),.day-file button.open-evidence:hover,.archiv
 .clue-address-note p{margin:0}
 .clue-address-note p+p{margin-top:.14rem}
 
-
+/* Leaflet uses additive blending; turn it off where tiles overlap to avoid bright seams. */
+#map .leaflet-tile-pane img.leaflet-tile{mix-blend-mode:normal;width:257px!important;height:257px!important}
