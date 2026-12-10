@@ -606,14 +606,12 @@
       }
       const dl = elem('dl', undefined, 'suspect-facts');
       field(dl, 'Padalinys', suspect.department);
-      field(dl, 'Pareigos', suspect.role);
-      field(dl, 'Amžius', Number.isInteger(suspect.age) ? suspect.age + ' m.' : '');
-      field(dl, 'Būsena', discovered.status || suspect.status || 'Tikrinama');
-      field(dl, 'Ką veikia', suspect.bio);
-      field(dl, 'Įpročiai', suspect.habit);
+      field(dl, 'Amžius', Number.isInteger(suspect.age) ? suspect.age + ' m.' : suspect.age);
+      field(dl, 'Ypatingi požymiai', suspect.bio);
+      field(dl, 'Įprotis', suspect.habit);
       field(dl, 'Kodėl tikriname', suspect.suspicion);
-      field(dl, 'Alibi ir aplinkybės', discovered.alibi || suspect.alibi);
-      field(dl, 'Tyrėjų užrašai', discovered.updates.join('\n\n'));
+      field(dl, 'Būsena', discovered.status || suspect.status || 'Tikrinama');
+      field(dl, 'Alibi', discovered.alibi || suspect.alibi);
       body.append(dl);
     }
     const ballot = ballotLink(suspect ? release.ballotUrl : release.suggestionUrl);
